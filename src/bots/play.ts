@@ -183,7 +183,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   const tcDef = TCS.find(x => x[0] === tc);
   // the clock is charged from the side that moved first, so a game from a set position starts the right clock
   let clock: Clock | null = tcDef && tcDef[1] ? { ...newClock(tcDef[1], tcDef[2]), turn: g.turn() } : null;
-  const help = bot.help && !clock;   // take-backs and hints would make a clock meaningless
+  const help = (bot.help || !!learn) && !clock;   // take-backs and hints would make a clock meaningless; Learn & play always lets you go back (#144)
   const hintOk = help && variant === "none";   // Stockfish's hint knows only standard chess
   // DECISIONS #94: no coach for the 16+ look, unless they asked for one (Play vs Coach, #108)
   const lookOf = store.get().look, coached = lookOf !== "adult" || coachMode || !!learn;
@@ -207,7 +207,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     <div class="extra" data-extra></div>
     <div class="actions" data-acts>
       ${help ? `<button class="btn ghost" data-undo>${icon("again")} ${t("takeback")}</button>` : ""}
-      ${hintOk && !testLevel ? `<button class="btn ghost" data-hint>${icon("hint")} ${t("hint")}</button>` : ""}
+      ${hintOk && !testLevel && !learn ? `<button class="btn ghost" data-hint>${icon("hint")} ${t("hint")}</button>` : ""}
       <button class="btn ghost" data-resign>${t("resign")}</button>
     </div></div>`;
   const board = new Board(root.querySelector("[data-board]")!, { flip: me === "b", game: true });
@@ -470,6 +470,8 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     gradeHTML = `<b class="tag ${label}">${t(`lbl_${label}` as "lbl_best")}</b> ${esc(m.san)} · ${esc(why)}`;
     coach(gradeHTML, label === "blunder" || label === "mistake" ? "oops" : label === "inaccuracy" ? "think" : "cheer", "", true);
     if (label === "great" || label === "brilliant") sound.complete();
+    // DECISIONS #144: after an Inaccuracy the Take back button glows, to invite another try (the game goes on)
+    if (label === "inaccuracy") { const u = root.querySelector<HTMLElement>("[data-undo]"); u?.classList.remove("invite"); void u?.offsetWidth; u?.classList.add("invite"); }
     if (!pauses(label)) return true;
     // the Try again card (option C's pause): your chance before and after, a small hint from the better move, two buttons
     const best = (() => { try { return new Chess(fenBefore).move({ from: prev.best.slice(0, 2), to: prev.best.slice(2, 4), promotion: prev.best[4] }); } catch { return null; } })();

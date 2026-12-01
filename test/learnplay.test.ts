@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
 import { COURSE } from "../src/content/course";
-import { bookNext, gradeMove, isGreatSpot, LEVELS, mateIn, myWin, pauses } from "../src/learnplay/learn";
+import { bookNext, gradeMove, isGreatSpot, LEVEL_IDS, LEVELS, mateIn, myWin, pauses } from "../src/learnplay/learn";
 
 describe("Learn & play", () => {
   it("every course opening's line can be played from the start, so the computer can keep to it", () => {
@@ -50,7 +50,9 @@ describe("Learn & play", () => {
     expect(gradeMove(50, 50, true, false, 5, true).label).toBe("best");   // a sacrifice that is not the only good move
   });
   it("levels get stronger", () => {
-    expect(LEVELS.easy.rating < LEVELS.medium.rating && LEVELS.medium.rating < LEVELS.hard.rating).toBe(true);
-    expect(LEVELS.easy.depth < LEVELS.medium.depth && LEVELS.medium.depth < LEVELS.hard.depth).toBe(true);
+    const ls = LEVEL_IDS.map(id => LEVELS[id]);
+    expect(ls.map(b => b.rating)).toEqual([600, 1000, 1500, 2000, 2500, 3000]);
+    for (let i = 1; i < ls.length; i++) expect(ls[i].depth).toBeGreaterThan(ls[i - 1].depth);
+    for (const b of ls) expect(b.temp).toBeGreaterThan(0);   // chooseMove divides by it
   });
 });

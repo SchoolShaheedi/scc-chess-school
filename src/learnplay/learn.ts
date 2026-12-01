@@ -9,16 +9,21 @@ import { COURSE, type CourseOpening } from "../content/course";
 import { label as gradeLabel, whiteWin } from "../review/grade";
 import type { Score } from "../engine/uci";
 
-export type Level = "easy" | "medium" | "hard";
-export const LEVEL_IDS: Level[] = ["easy", "medium", "hard"];
+export type Level = "easy" | "medium" | "hard" | "veryhard" | "expert" | "master";
+export const LEVEL_IDS: Level[] = ["easy", "medium", "hard", "veryhard", "expert", "master"];
 
 const bot = (id: string) => BOTS.find(b => b.id === id)!;
-/** Easy and Medium are Chakor and Cheeta; Hard sits between Baaz (~1300) and Bhaalu (~1700), with Baaz's picture.
- *  The names stay the bots' own, so the player knows who they are playing. */
+/** Six levels up to ~3000 (DECISIONS #144, the user's pick). Easy and Medium are Chakor and Cheeta as they are; the
+ *  others are the bots with their pictures and names, set stronger here. The ratings are targets like every bot's
+ *  (bots.ts), not measured: Master is the engine at full strength with a deep search, which plays well above 2800.
+ *  `temp` must stay above 0 (chooseMove divides by it). */
 export const LEVELS: Record<Level, Bot> = {
   easy: bot("kesri"),
   medium: bot("ghorsavaar"),
   hard: { ...bot("teer"), rating: 1500, depth: 8, spread: 4, temp: 55, careless: 0.03 },
+  veryhard: { ...bot("bhediya"), rating: 2000, depth: 11, spread: 2, temp: 18, careless: 0.002 },
+  expert: { ...bot("baaz"), rating: 2500, depth: 14, spread: 2, temp: 4, careless: 0 },
+  master: { ...bot("bagh"), rating: 3000, depth: 16, spread: 2, temp: 1, careless: 0 },
 };
 
 export const learnOpening = (id: string): CourseOpening | undefined => COURSE.find(o => o.id === id);

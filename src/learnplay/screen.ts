@@ -8,7 +8,7 @@ import { LEVEL_IDS, LEVELS, type Level } from "./learn";
 
 type Go = (h: string) => void;
 let pickedOpening = "italian", pickedLevel: Level = "easy";
-const LEVEL_KEY = { easy: "lvEasy", medium: "lvMedium", hard: "lvHard" } as const;
+const LEVEL_KEY = { easy: "lvEasy", medium: "lvMedium", hard: "lvHard", veryhard: "lvVeryHard", expert: "lvExpert", master: "lvMaster" } as const;
 /** The first few moves of the line, so the choice shows what it is (e4 e5 Nf3 Nc6 Bc4). */
 const firstMoves = (moves: string[]) => moves.slice(0, 5).join(" ");
 

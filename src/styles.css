@@ -1501,3 +1501,8 @@ html.wide .mateshub .botlist { display: grid; grid-template-columns: 1fr 1fr; ga
 .sq:has(.mbadge) { overflow: visible; z-index: 2; }
 
 .gcoach .bubble .starline.alt { font-weight: 600; opacity: .9; }
+
+/* Learn & play (#144): six levels in a 3 × 2 grid; the Take back button glows after an Inaccuracy */
+.seg.lplevels { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+@keyframes invite { 0%, 100% { box-shadow: 0 0 0 0 rgba(240,192,72,0); } 30%, 70% { box-shadow: 0 0 0 3px #F0C048, 0 0 16px 4px rgba(240,192,72,.6); } }
+.btn.invite { animation: invite 1.2s ease-in-out 2; }

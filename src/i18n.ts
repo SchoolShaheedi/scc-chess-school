@@ -185,6 +185,7 @@ export const UI = {
   lpStart: { en: "Start the game", pa: "ਖੇਡ ਸ਼ੁਰੂ ਕਰੋ" },
   lpAsWhite: { en: "You play White", pa: "ਤੁਸੀਂ ਚਿੱਟੇ ਨਾਲ ਖੇਡੋਗੇ" }, lpAsBlack: { en: "You play Black", pa: "ਤੁਸੀਂ ਕਾਲੇ ਨਾਲ ਖੇਡੋਗੇ" },
   lvEasy: { en: "Easy", pa: "ਸੌਖਾ" }, lvMedium: { en: "Medium", pa: "ਦਰਮਿਆਨਾ" }, lvHard: { en: "Hard", pa: "ਔਖਾ" },
+  lvVeryHard: { en: "Very hard", pa: "ਬਹੁਤ ਔਖਾ" }, lvExpert: { en: "Expert", pa: "ਮਾਹਰ" }, lvMaster: { en: "Master", pa: "ਉਸਤਾਦ" },
   lpStarBook: { en: "★ {name}: {piece} to {sq}.", pa: "★ {name}: {piece} {sq} ਉੱਤੇ।" },
   lpStarGreat: { en: "★ There's a great move here: {piece} to {sq}.", pa: "★ ਇੱਥੇ ਇੱਕ ਸ਼ਾਨਦਾਰ ਚਾਲ ਹੈ: {piece} {sq} ਉੱਤੇ।" },
   lpGreatWhy: { en: "The one strong move here, and you found it!", pa: "ਇੱਥੇ ਇਹੀ ਇੱਕ ਤਕੜੀ ਚਾਲ ਸੀ, ਅਤੇ ਤੁਸੀਂ ਲੱਭ ਲਈ!" },
