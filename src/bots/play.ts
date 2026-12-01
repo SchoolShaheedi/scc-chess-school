@@ -253,6 +253,8 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const live = view === null && coachMode && !over;
     board.set(placementFromFen(p.fen), { lastMove: p.last, check: at === n ? checkSquare(g) : undefined, premove: pre ?? undefined,
       arrows: arrows ?? (live && showIdea ? ideaArrow : undefined), threats: live && !quiet ? threatArrow : undefined,
+      // DECISIONS #140 (trial C): the computer's last move keeps a gold trail until you move
+      ...(view === null && !over && p.last && at > 0 && h[at - 1].color === them ? { trail: p.last as [Square, Square] } : {}),
       ...(learn && view === null && !over && star && starsOn ? { starMove: [star.from, star.to] as [Square, Square], ghost: { sq: star.to, piece: star.piece } } : {}) },
       anim && view === null && p.last ? p.last : undefined);
     const list = root.querySelector<HTMLElement>("[data-moves]")!;
@@ -289,7 +291,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
 
   async function reply() {
     busy = true; say(fill(t("botThinking"), bot));
-    await wait(700);   // DECISIONS #110: your move lands (0.35s) and rests a moment before the bot answers
+    await wait(1000);   // DECISIONS #110, #140: your move lands (0.55s) and rests a moment before the bot answers
     const legal = g.moves({ verbose: true }).map(m => m.from + m.to + (m.promotion ?? ""));
     // if the engine fails (a worker crash, low memory on an old phone) the bot still answers with a legal move,
     // rather than leaving the game "thinking" for ever with your pieces locked

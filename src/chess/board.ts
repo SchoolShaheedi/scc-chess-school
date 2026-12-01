@@ -23,6 +23,8 @@ export interface Marks {
   best?: Square[]; good?: Square[]; watch?: Square[]; glow?: Square[];
   /** Learn & play (DECISIONS #139): a star move as a gold arrow, with the moving piece drawn faint where it would land. */
   starMove?: [Square, Square]; ghost?: { sq: Square; piece: PieceCode };
+  /** The computer's last move as a gold line from where it came (DECISIONS #140, trial C), until you move. */
+  trail?: [Square, Square];
 }
 
 export interface Interaction {
@@ -176,7 +178,10 @@ export class Board {
       return `<line x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * k}" y2="${y1 + (y2 - y1) * k}" stroke="${colour}" stroke-width="0.17" stroke-linecap="round" marker-end="url(#${head})" opacity=".85"/>`;
     };
     const marker = (id: string, colour: string) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${colour}"/></marker>`;
+    const trail = this.marks.trail ? (() => { const [x1, y1] = this.xy(this.marks.trail![0]), [x2, y2] = this.xy(this.marks.trail![1]);
+      return `<line class="trail" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--trail)" stroke-width="0.2" stroke-linecap="round" opacity=".8"/>`; })() : "";
     this.overlay.innerHTML = `<defs>${marker("ah", "var(--arrow)")}${marker("uh", "var(--user-arrow)")}${marker("th", "var(--threat)")}${marker("sh", "var(--star-arrow)")}</defs>`
+      + trail
       + (this.marks.threats ?? []).map(([a, b]) => line(a, b, "var(--threat)", "th")).join("")
       + (this.marks.arrows ?? []).map(([a, b]) => line(a, b, "var(--arrow)", "ah")).join("")
       + (this.marks.starMove ? line(this.marks.starMove[0], this.marks.starMove[1], "var(--star-arrow)", "sh") : "")
@@ -201,7 +206,7 @@ export class Board {
     pc.style.transition = "none";
     pc.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px)`;
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      pc.style.transition = "transform 350ms cubic-bezier(.45,0,.25,1)";   // DECISIONS #110: like chess.com (was 220ms, too quick)
+      pc.style.transition = "transform 550ms cubic-bezier(.45,0,.25,1)";   // DECISIONS #110 (was 220ms, too quick), slower again #140: 350 → 550ms
       pc.style.transform = "";
     }));
   }

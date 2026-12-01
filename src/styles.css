@@ -10,7 +10,7 @@
   --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #EEF4EF; --ink: #1F2A24; --muted: #5C6660; --line: #E1E8E2;
   --bl: #EFE4CF; --bd: #98744F;                 /* walnut: balanced so ivory AND navy pieces read at 3.3:1 */
   --sel: rgba(255, 213, 79, .6); --user-arrow: #E0661B; --threat: #C2410C; --pre: rgba(181, 64, 44, .45); --dot: rgba(47, 107, 79, .72); --arrow: #2F6B4F;
-  --last: rgba(198, 162, 74, .55);   /* DECISIONS #128 option C: brand gold, with an edge (below) so it shows on both squares */
+  --last: rgba(240, 192, 72, .70);   /* DECISIONS #128 option C, made stronger 2026-12-01 (#140, trial C): brand gold, with a thick edge so it shows on both squares */
   --pw: #FCF4E4; --pw-line: #2B1C0E; --pb: #241A10; --pb-line: #F1E3C8;
   --radius: 16px; --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 18px rgba(0, 0, 0, .07);
   --font: "Jost", "Gurmukhi UI", "Mukta Mahee", system-ui, sans-serif;
@@ -290,7 +290,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px s
 .promo button { width: 64px; height: 64px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); padding: 4px; }
 .promo button:hover, .promo button:focus-visible { border-color: var(--kesri); }
 .promo .pc { width: 100%; height: 100%; }
-.sq.last::before { background: var(--last); box-shadow: inset 0 0 0 clamp(2px, .5vw, 3px) rgba(138, 106, 26, .55); }
+.sq.last::before { background: var(--last); box-shadow: inset 0 0 0 clamp(3px, .8vw, 4px) #B07A10; }
 /* DECISIONS #84: a queued premove (red, as on chess.com) and the learner's own circles */
 .sq.pre::before { content: ""; position: absolute; inset: 0; background: var(--pre); }
 .sq.circled::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 0 clamp(2px, .7vw, 4px) var(--user-arrow); pointer-events: none; z-index: 2; }
@@ -1462,7 +1462,7 @@ html.wide .mateshub .botlist { display: grid; grid-template-columns: 1fr 1fr; ga
 /* Learn & play (DECISIONS #139, trials in 02_Design/trials/live-meter-trials.png + learn-tab-trials.png):
    the win-chance meter above the board, the gold star arrow with a faint piece, the grade in the coach's bubble,
    and the Try again card over the board after a Mistake or Blunder. */
-:root { --star-arrow: #F0C048; }
+:root { --star-arrow: #F0C048; --trail: #F0C048; }
 .ghostpc { position: absolute; inset: 0; display: grid; place-items: center; opacity: .42; pointer-events: none; }
 .ghostpc > * { width: 100%; height: 100%; }
 .lmeter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--swc-ivory, #F4EAD6); min-height: 22px; }
