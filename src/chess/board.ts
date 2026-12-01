@@ -25,6 +25,8 @@ export interface Marks {
   starMove?: [Square, Square]; ghost?: { sq: Square; piece: PieceCode };
   /** The computer's last move as a gold line from where it came (DECISIONS #140, trial C), until you move. */
   trail?: [Square, Square];
+  /** Learn & play's second suggestion (DECISIONS #142): a silver arrow beside the gold one. */
+  starMove2?: [Square, Square];
 }
 
 export interface Interaction {
@@ -180,10 +182,11 @@ export class Board {
     const marker = (id: string, colour: string) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${colour}"/></marker>`;
     const trail = this.marks.trail ? (() => { const [x1, y1] = this.xy(this.marks.trail![0]), [x2, y2] = this.xy(this.marks.trail![1]);
       return `<line class="trail" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--trail)" stroke-width="0.2" stroke-linecap="round" opacity=".8"/>`; })() : "";
-    this.overlay.innerHTML = `<defs>${marker("ah", "var(--arrow)")}${marker("uh", "var(--user-arrow)")}${marker("th", "var(--threat)")}${marker("sh", "var(--star-arrow)")}</defs>`
+    this.overlay.innerHTML = `<defs>${marker("ah", "var(--arrow)")}${marker("uh", "var(--user-arrow)")}${marker("th", "var(--threat)")}${marker("sh", "var(--star-arrow)")}${marker("s2", "var(--star-arrow-2)")}</defs>`
       + trail
       + (this.marks.threats ?? []).map(([a, b]) => line(a, b, "var(--threat)", "th")).join("")
       + (this.marks.arrows ?? []).map(([a, b]) => line(a, b, "var(--arrow)", "ah")).join("")
+      + (this.marks.starMove2 ? line(this.marks.starMove2[0], this.marks.starMove2[1], "var(--star-arrow-2)", "s2") : "")
       + (this.marks.starMove ? line(this.marks.starMove[0], this.marks.starMove[1], "var(--star-arrow)", "sh") : "")
       + this.drawn.arrows.map(([a, b]) => line(a, b, "var(--user-arrow)", "uh")).join("");
   }

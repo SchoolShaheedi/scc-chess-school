@@ -29,6 +29,7 @@ import { setLastGame } from "../review/screen";
 import { copyText, pgnOf } from "../play/pgn";
 import { type Bot, BOTS, botMove, nextOpponent } from "./bots";
 import { goodMove, hanging } from "./gamecoach";
+import { isSacrifice } from "../review/insights";
 import { findTrap } from "./traps";
 import { countChecks, letsOpponentWin, ODDS, oddsFen, type Odds, type Variant, VARIANTS, variantChoice, variantWinner } from "./variants";
 import { courseOpening } from "../content/course";
@@ -36,14 +37,14 @@ import { commentary, type Threat } from "./commentary";
 import { coachHTML, type Mood } from "../coach";
 import { ask } from "../ui/dialog";
 import type { CourseOpening } from "../content/course";
-import { bookNext, gradeMove, isGreatSpot, type LearnLabel, LEVELS, type Level, mateIn, myWin, pauses } from "../learnplay/learn";
-import type { Analysis } from "../engine/uci";
+import { ALSO_GOOD, bookNext, gradeMove, isGreatSpot, type LearnLabel, LEVELS, type Level, mateIn, myWin, pauses } from "../learnplay/learn";
+import type { Analysis, Score } from "../engine/uci";
 
 const art = (b: Bot, mood: "neutral" | "win" | "lose") => `<img class="botart" src="${b.art ?? `art/bots/${b.id}`}-${mood}.webp" alt="">`;
 const fill = (s: string, b: Bot) => s.replace("{bot}", tx(b.name));
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 /** Learn & play's grade badges and strip marks (DECISIONS #141), in the Game Review's colours. */
-const BADGE: Record<string, string> = { great: "!", book: "≡", best: "★", good: "✓", inaccuracy: "?!", mistake: "?", blunder: "??" };
+const BADGE: Record<string, string> = { brilliant: "!!", great: "!", book: "≡", best: "★", good: "✓", inaccuracy: "?!", mistake: "?", blunder: "??" };
 
 export function botList(root: HTMLElement, go: (h: string) => void) {
   // DECISIONS #94 (trial A): one big "your next opponent" card, the other bots as a row of faces, and the other
@@ -259,6 +260,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
       // DECISIONS #140 (trial C): the computer's last move keeps a gold trail until you move
       ...(view === null && !over && p.last && at > 0 && h[at - 1].color === them ? { trail: p.last as [Square, Square] } : {}),
       ...(learn && view === null && !over && star && starsOn ? { starMove: [star.from, star.to] as [Square, Square], ghost: { sq: star.to, piece: star.piece } } : {}),
+      ...(learn && view === null && !over && star2 && starsOn ? { starMove2: star2 } : {}),
       // DECISIONS #141: your last move's grade as a badge on its square, while your piece is still there
       ...(learn && view === null && badge && g.get(badge.sq as CjSquare)?.color === me ? { decor: { [badge.sq]: `<span class="mbadge ${badge.label}" aria-hidden="true">${BADGE[badge.label]}</span>` } } : {}) },
       anim && view === null && p.last ? p.last : undefined);
@@ -340,7 +342,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const before = new Set(hanging(g.fen(), me).map(h => h.sq));
     const sansBefore = g.history(), fenBefore = g.fen();
     times[g.history().length] = Date.now() - turnAt;
-    star = null;   // Learn & play: the star was for the move just made
+    star = null; star2 = null;   // Learn & play: the stars were for the move just made
     const m = g.move({ from: legal[0].from, to: legal[0].to, promotion: pr }); tick(); show(true);
     if (learn) {
       if (checkEnd()) return;
@@ -358,10 +360,10 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   }
 
   // ---- Learn & play (DECISIONS #139) ----
-  let star: { from: Square; to: Square; piece: PieceCode } | null = null, starsOn = true, retrying = false;
+  let star: { from: Square; to: Square; piece: PieceCode } | null = null, star2: [Square, Square] | null = null, starsOn = true, retrying = false;
   let badge: { sq: Square; label: LearnLabel } | null = null;
   /** Your turn's look: the best move and its score, and how far ahead of the second best it is (win points, #141). */
-  let prevLook: Promise<(Analysis & { ply: number; fen: string; gap: number }) | null> = Promise.resolve(null), gradeHTML = "";
+  let prevLook: Promise<(Analysis & { ply: number; fen: string; gap: number; second?: { move: string; score: Score } }) | null> = Promise.resolve(null), gradeHTML = "";
   /** The strip at the top (#141): the grade of your move in its colour. */
   const strip = (label: LearnLabel | null, san = "") => {
     const el = root.querySelector<HTMLElement>("[data-lpstrip]"); if (!el) return;
@@ -382,38 +384,49 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   async function learnLook() {
     if (!learn || over || g.turn() !== me) return;
     const ply = g.history().length, fen = g.fen();
-    star = null;
+    star = null; star2 = null;
     prevLook = (async () => {
       try {
         const c = await getEngine().candidates(fen, { n: 2, depth: 12 });
         if (!c.length) return null;
         const gap = c[1] ? myWin(c[0].score, me, me) - myWin(c[1].score, me, me) : 0;   // a forced move is never "great"
-        return { best: c[0].move, score: c[0].score, pv: [c[0].move], ply, fen, gap };
+        return { best: c[0].move, score: c[0].score, pv: [c[0].move], ply, fen, gap, second: c[1] };
       } catch { return null; }
     })();
     const a = await prevLook;
     if (!alive || over || g.history().length !== ply || !a) return;
     meter(myWin(a.score, me, me));
     if (retrying) { retrying = false; return; }   // after "Try again" the hint is in the coach's words, not an arrow
+    // DECISIONS #142: two suggestions every turn, the player chooses. Gold = the first (the opening's move while in its
+    // line, else Stockfish's best, named Checkmate / Brilliant / Great / Best); silver = a second move, when it is nearly
+    // as good (within ALSO_GOOD points), named Brilliant if it is a sacrifice, else "Also good".
     const bk = bookNext(learn.opening, g.history());
-    let uci: string | null = null, text = "";
+    const where = (u: string) => { const pc = new Chess(fen).get(u.slice(0, 2) as CjSquare); return (k: string) => t(k as "lpStarBest").replace("{piece}", pcName(pc?.type ?? "p")).replace("{sq}", u.slice(2, 4)); };
+    let first: string | null = null, text = "", alt: { move: string; score: Score } | undefined, firstScore = a.score;
     if (bk) {
       const mv = new Chess(fen).move(bk.san, { strict: false });
-      uci = mv.from + mv.to;
+      first = mv.from + mv.to + (mv.promotion ?? "");
       text = t("lpStarBook").replace("{name}", tx(learn.opening.name)).replace("{piece}", pcName(mv.piece)).replace("{sq}", mv.to) + (bk.note ? " " + tx(bk.note) : "");
-    } else if (mateIn(a.score)) {
-      uci = a.best; const n = mateIn(a.score)!;
-      text = n === 1 ? t("lpMate1") : t("lpMateN").replace("{n}", num(n));
-    } else if (isGreatSpot(a.gap) && a.best.length >= 4) {   // only great moves and mates, the user's rule (#141)
-      uci = a.best;
-      const pc = new Chess(fen).get(a.best.slice(0, 2) as CjSquare);
-      text = t("lpStarGreat").replace("{piece}", pcName(pc?.type ?? "p")).replace("{sq}", a.best.slice(2, 4));
+      alt = a.best !== first ? { move: a.best, score: a.score } : a.second;
+    } else if (a.best.length >= 4) {
+      first = a.best;
+      const n = mateIn(a.score);
+      text = n ? (n === 1 ? t("lpMate1") : t("lpMateN").replace("{n}", num(n)))
+        : isGreatSpot(a.gap) ? where(a.best)(isSacrifice(fen, a.best) ? "lpStarBrilliant" : "lpStarGreat")
+        : where(a.best)("lpStarBest");
+      alt = n ? undefined : a.second;
     }
-    if (uci && uci.length >= 4) {
-      const pc = new Chess(fen).get(uci.slice(0, 2) as CjSquare)!;
-      star = { from: uci.slice(0, 2) as Square, to: uci.slice(2, 4) as Square, piece: `${pc.color}${pc.type.toUpperCase()}` as PieceCode };
+    if (first && first.length >= 4) {
+      const pc = new Chess(fen).get(first.slice(0, 2) as CjSquare)!;
+      star = { from: first.slice(0, 2) as Square, to: first.slice(2, 4) as Square, piece: `${pc.color}${pc.type.toUpperCase()}` as PieceCode };
     }
-    const starLine = uci && starsOn ? `<span class="starline">${esc(text)}</span>` : "";
+    star2 = null;
+    let altText = "";
+    if (alt && alt.move.length >= 4 && alt.move !== first && myWin(alt.score, me, me) >= myWin(firstScore, me, me) - ALSO_GOOD) {
+      star2 = [alt.move.slice(0, 2) as Square, alt.move.slice(2, 4) as Square];
+      altText = where(alt.move)(isSacrifice(fen, alt.move) ? "lpStarBrilliant" : "lpStarAlso");
+    }
+    const starLine = first && starsOn ? `<span class="starline">${esc(text)}</span>${altText ? `<br><span class="starline alt">${esc(altText)}</span>` : ""}` : "";
     if (gradeHTML || starLine) coach(`${gradeHTML}${gradeHTML && starLine ? "<br>" : ""}${starLine}`, starLine ? "cheer" : "happy", "", true);
     show();
   }
@@ -428,12 +441,13 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const before = myWin(prev.score, me, me), after = myWin(a.score, them, me);
     const uci = m.from + m.to + (m.promotion ?? "");
     const inBook = bookNext(learn.opening, sansBefore)?.san === m.san;
-    const { label } = gradeMove(before, after, uci === prev.best, inBook, prev.gap);
+    const { label } = gradeMove(before, after, uci === prev.best, inBook, prev.gap, uci === prev.best && isSacrifice(fenBefore, uci));
     meter(after);
     badge = { sq: m.to as Square, label }; strip(label, m.san); show();
     let why: string;
     if (label === "book") why = t("lpBookMove").replace("{name}", tx(learn.opening.name));
     else if (label === "great") why = t("lpGreatWhy");
+    else if (label === "brilliant") why = t("lpBrilliantWhy");
     else if (label === "best" || label === "good") why = t(label === "best" ? "reviewBest" : "reviewGood");
     else {
       const theirMate = a.score.mate !== undefined && a.score.mate > 0;
@@ -445,7 +459,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     }
     gradeHTML = `<b class="tag ${label}">${t(`lbl_${label}` as "lbl_best")}</b> ${esc(m.san)} · ${esc(why)}`;
     coach(gradeHTML, label === "blunder" || label === "mistake" ? "oops" : label === "inaccuracy" ? "think" : "cheer", "", true);
-    if (label === "great") sound.complete();
+    if (label === "great" || label === "brilliant") sound.complete();
     if (!pauses(label)) return true;
     // the Try again card (option C's pause): your chance before and after, a small hint from the better move, two buttons
     const best = (() => { try { return new Chess(fenBefore).move({ from: prev.best.slice(0, 2), to: prev.best.slice(2, 4), promotion: prev.best[4] }); } catch { return null; } })();
@@ -590,7 +604,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   root.querySelector<HTMLButtonElement>("[data-undo]")?.addEventListener("click", () => {
     if (busy || over || g.history().length < (me === "w" ? 2 : 3)) return;
     view = null; pre = null; helped = true;
-    g.undo(); g.undo(); times.length = g.history().length; turnAt = Date.now(); star = null; gradeHTML = ""; badge = null; strip(null); show(); turnText(); void explain(); void learnLook();   // the bot's reply and your move
+    g.undo(); g.undo(); times.length = g.history().length; turnAt = Date.now(); star = null; star2 = null; gradeHTML = ""; badge = null; strip(null); show(); turnText(); void explain(); void learnLook();   // the bot's reply and your move
   });
   root.querySelector<HTMLButtonElement>("[data-hint]")?.addEventListener("click", async () => {
     if (busy || over) return;

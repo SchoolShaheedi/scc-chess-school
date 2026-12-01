@@ -46,6 +46,8 @@ describe("Learn & play", () => {
     expect(gradeMove(50, 48, false, false, 25).label).toBe("good");
     expect(gradeMove(50, 50, true, true, 25).label).toBe("book");
     expect(pauses("great")).toBe(false);
+    expect(gradeMove(50, 50, true, false, 25, true).label).toBe("brilliant");   // the one strong move, and a sacrifice
+    expect(gradeMove(50, 50, true, false, 5, true).label).toBe("best");   // a sacrifice that is not the only good move
   });
   it("levels get stronger", () => {
     expect(LEVELS.easy.rating < LEVELS.medium.rating && LEVELS.medium.rating < LEVELS.hard.rating).toBe(true);

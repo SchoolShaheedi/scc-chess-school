@@ -1462,7 +1462,7 @@ html.wide .mateshub .botlist { display: grid; grid-template-columns: 1fr 1fr; ga
 /* Learn & play (DECISIONS #139, trials in 02_Design/trials/live-meter-trials.png + learn-tab-trials.png):
    the win-chance meter above the board, the gold star arrow with a faint piece, the grade in the coach's bubble,
    and the Try again card over the board after a Mistake or Blunder. */
-:root { --star-arrow: #F0C048; --trail: #F0C048; }
+:root { --star-arrow: #F0C048; --star-arrow-2: #D9DEE3; --trail: #F0C048; }
 .ghostpc { position: absolute; inset: 0; display: grid; place-items: center; opacity: .42; pointer-events: none; }
 .ghostpc > * { width: 100%; height: 100%; }
 .lmeter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--swc-ivory, #F4EAD6); min-height: 22px; }
@@ -1491,11 +1491,13 @@ html.wide .mateshub .botlist { display: grid; grid-template-columns: 1fr 1fr; ga
 .lpstrip { border-radius: 10px; padding: 6px 12px; font-weight: 800; font-size: 14px; color: #fff; background: var(--l-good); }
 .lpstrip[hidden] { display: none; }
 .lpstrip b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.22); margin-right: 4px; font-size: 12px; }
-.lpstrip.great { background: var(--l-great); } .lpstrip.best { background: var(--l-best); } .lpstrip.good { background: #3E7D5E; }
+.lpstrip.brilliant { background: var(--l-brilliant); } .lpstrip.great { background: var(--l-great); } .lpstrip.best { background: var(--l-best); } .lpstrip.good { background: #3E7D5E; }
 .lpstrip.book { background: var(--l-book); } .lpstrip.inaccuracy { background: var(--l-inaccuracy); color: #1A1206; }
 .lpstrip.mistake { background: var(--l-mistake); } .lpstrip.blunder { background: var(--l-blunder); }
 .mbadge { position: absolute; top: -4px; right: -4px; z-index: 4; min-width: 40%; height: 40%; padding: 0 2px; border-radius: 999px; display: grid; place-items: center;
   font: 800 clamp(9px, 2.6vw, 14px)/1 system-ui, sans-serif; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); pointer-events: none; }
-.mbadge.great { background: var(--l-great); } .mbadge.best { background: var(--l-best); } .mbadge.good { background: #3E7D5E; } .mbadge.book { background: var(--l-book); }
+.mbadge.brilliant { background: var(--l-brilliant); } .mbadge.great { background: var(--l-great); } .mbadge.best { background: var(--l-best); } .mbadge.good { background: #3E7D5E; } .mbadge.book { background: var(--l-book); }
 .mbadge.inaccuracy { background: var(--l-inaccuracy); color: #1A1206; } .mbadge.mistake { background: var(--l-mistake); } .mbadge.blunder { background: var(--l-blunder); }
 .sq:has(.mbadge) { overflow: visible; z-index: 2; }
+
+.gcoach .bubble .starline.alt { font-weight: 600; opacity: .9; }
