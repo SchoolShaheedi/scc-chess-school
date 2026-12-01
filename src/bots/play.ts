@@ -43,6 +43,8 @@ import type { Analysis, Score } from "../engine/uci";
 const art = (b: Bot, mood: "neutral" | "win" | "lose") => `<img class="botart" src="${b.art ?? `art/bots/${b.id}`}-${mood}.webp" alt="">`;
 const fill = (s: string, b: Bot) => s.replace("{bot}", tx(b.name));
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+/** Learn & play: how long the suggestions wait after your turn starts (DECISIONS #143, the user: "3 or 4 seconds"). */
+const HINT_DELAY = 3500;
 /** Learn & play's grade badges and strip marks (DECISIONS #141), in the Game Review's colours. */
 const BADGE: Record<string, string> = { brilliant: "!!", great: "!", book: "≡", best: "★", good: "✓", inaccuracy: "?!", mistake: "?", blunder: "??" };
 
@@ -426,6 +428,14 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
       star2 = [alt.move.slice(0, 2) as Square, alt.move.slice(2, 4) as Square];
       altText = where(alt.move)(isSacrifice(fen, alt.move) ? "lpStarBrilliant" : "lpStarAlso");
     }
+    // DECISIONS #143: the hints wait HINT_DELAY from the start of your turn, so you think first; the grade shows at once
+    const s1 = star, s2 = star2; star = null; star2 = null;
+    if (gradeHTML) coach(gradeHTML, "happy", "", true);
+    show();
+    const left = HINT_DELAY - (Date.now() - turnAt);
+    if (left > 0) await wait(left);
+    if (!alive || over || g.history().length !== ply || retrying) return;
+    star = s1; star2 = s2;
     const starLine = first && starsOn ? `<span class="starline">${esc(text)}</span>${altText ? `<br><span class="starline alt">${esc(altText)}</span>` : ""}` : "";
     if (gradeHTML || starLine) coach(`${gradeHTML}${gradeHTML && starLine ? "<br>" : ""}${starLine}`, starLine ? "cheer" : "happy", "", true);
     show();
