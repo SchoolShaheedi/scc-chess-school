@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { Chess } from "chess.js";
 import { COURSE } from "../src/content/course";
-import { bookNext, gradeMove, LEVELS, mateIn, myWin, pauses, starTurn } from "../src/learnplay/learn";
+import { bookNext, gradeMove, isGreatSpot, LEVELS, mateIn, myWin, pauses } from "../src/learnplay/learn";
 
 describe("Learn & play", () => {
   it("every course opening's line can be played from the start, so the computer can keep to it", () => {
@@ -39,8 +39,15 @@ describe("Learn & play", () => {
     expect(mateIn({ mate: -2 })).toBeNull();
     expect(mateIn({ cp: 40 })).toBeNull();
   });
-  it("stars now and then out of the book, and levels get stronger", () => {
-    expect([1, 2, 3, 4, 5, 6].filter(starTurn)).toEqual([3, 6]);
+  it("a great move is the one strong move, and only the best move played there is Great", () => {
+    expect(isGreatSpot(20) && !isGreatSpot(10)).toBe(true);
+    expect(gradeMove(50, 50, true, false, 25).label).toBe("great");
+    expect(gradeMove(50, 50, true, false, 5).label).toBe("best");
+    expect(gradeMove(50, 48, false, false, 25).label).toBe("good");
+    expect(gradeMove(50, 50, true, true, 25).label).toBe("book");
+    expect(pauses("great")).toBe(false);
+  });
+  it("levels get stronger", () => {
     expect(LEVELS.easy.rating < LEVELS.medium.rating && LEVELS.medium.rating < LEVELS.hard.rating).toBe(true);
     expect(LEVELS.easy.depth < LEVELS.medium.depth && LEVELS.medium.depth < LEVELS.hard.depth).toBe(true);
   });

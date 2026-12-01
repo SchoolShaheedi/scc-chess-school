@@ -36,12 +36,14 @@ import { commentary, type Threat } from "./commentary";
 import { coachHTML, type Mood } from "../coach";
 import { ask } from "../ui/dialog";
 import type { CourseOpening } from "../content/course";
-import { bookNext, gradeMove, LEVELS, type Level, mateIn, myWin, pauses, starTurn } from "../learnplay/learn";
+import { bookNext, gradeMove, isGreatSpot, type LearnLabel, LEVELS, type Level, mateIn, myWin, pauses } from "../learnplay/learn";
 import type { Analysis } from "../engine/uci";
 
 const art = (b: Bot, mood: "neutral" | "win" | "lose") => `<img class="botart" src="${b.art ?? `art/bots/${b.id}`}-${mood}.webp" alt="">`;
 const fill = (s: string, b: Bot) => s.replace("{bot}", tx(b.name));
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+/** Learn & play's grade badges and strip marks (DECISIONS #141), in the Game Review's colours. */
+const BADGE: Record<string, string> = { great: "!", book: "≡", best: "★", good: "✓", inaccuracy: "?!", mistake: "?", blunder: "??" };
 
 export function botList(root: HTMLElement, go: (h: string) => void) {
   // DECISIONS #94 (trial A): one big "your next opponent" card, the other bots as a row of faces, and the other
@@ -186,7 +188,8 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     <div class="lessonbar"><button class="iconbtn" data-back aria-label="${t("back")}">${icon("chevronLeft")}</button>
       <h1 class="grow">${tx(bot.name)} <small>~${num(bot.rating)}</small></h1></div>
     ${unrated ? `<p class="note vline" data-vline></p>` : ""}
-    ${learn ? `<div class="lmeter" data-lmeter role="meter" aria-label="${t("lpMeterLabel")}" aria-valuemin="0" aria-valuemax="100"></div>` : ""}
+    ${learn ? `<div class="lmeter" data-lmeter role="meter" aria-label="${t("lpMeterLabel")}" aria-valuemin="0" aria-valuemax="100"></div>
+      <div class="lpstrip" data-lpstrip aria-live="polite" hidden></div>` : ""}
     <div class="pbar" data-top></div>
     <div class="frame"><div class="boardwrap" data-board></div><div class="overcard" data-card hidden></div>${learn ? `<div class="lpause" data-lpause hidden></div>` : ""}</div>
     <div class="pbar" data-bottom></div>
@@ -255,7 +258,9 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
       arrows: arrows ?? (live && showIdea ? ideaArrow : undefined), threats: live && !quiet ? threatArrow : undefined,
       // DECISIONS #140 (trial C): the computer's last move keeps a gold trail until you move
       ...(view === null && !over && p.last && at > 0 && h[at - 1].color === them ? { trail: p.last as [Square, Square] } : {}),
-      ...(learn && view === null && !over && star && starsOn ? { starMove: [star.from, star.to] as [Square, Square], ghost: { sq: star.to, piece: star.piece } } : {}) },
+      ...(learn && view === null && !over && star && starsOn ? { starMove: [star.from, star.to] as [Square, Square], ghost: { sq: star.to, piece: star.piece } } : {}),
+      // DECISIONS #141: your last move's grade as a badge on its square, while your piece is still there
+      ...(learn && view === null && badge && g.get(badge.sq as CjSquare)?.color === me ? { decor: { [badge.sq]: `<span class="mbadge ${badge.label}" aria-hidden="true">${BADGE[badge.label]}</span>` } } : {}) },
       anim && view === null && p.last ? p.last : undefined);
     const list = root.querySelector<HTMLElement>("[data-moves]")!;
     const off = h[0]?.color === "b" ? 1 : 0;   // a game from a set position with Black to move numbers "1... e5"
@@ -353,8 +358,17 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   }
 
   // ---- Learn & play (DECISIONS #139) ----
-  let star: { from: Square; to: Square; piece: PieceCode } | null = null, starsOn = true, retrying = false, myTurns = 0;
-  let prevLook: Promise<(Analysis & { ply: number; fen: string }) | null> = Promise.resolve(null), gradeHTML = "";
+  let star: { from: Square; to: Square; piece: PieceCode } | null = null, starsOn = true, retrying = false;
+  let badge: { sq: Square; label: LearnLabel } | null = null;
+  /** Your turn's look: the best move and its score, and how far ahead of the second best it is (win points, #141). */
+  let prevLook: Promise<(Analysis & { ply: number; fen: string; gap: number }) | null> = Promise.resolve(null), gradeHTML = "";
+  /** The strip at the top (#141): the grade of your move in its colour. */
+  const strip = (label: LearnLabel | null, san = "") => {
+    const el = root.querySelector<HTMLElement>("[data-lpstrip]"); if (!el) return;
+    el.hidden = !label; if (!label) return;
+    el.className = `lpstrip ${label}`;
+    el.innerHTML = `<b>${BADGE[label]}</b> ${t(`lbl_${label}` as "lbl_best")} · ${esc(san)}`;
+  };
   const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const pct = (x: number) => num(Math.round(x));
   function meter(mine: number) {
@@ -369,12 +383,18 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     if (!learn || over || g.turn() !== me) return;
     const ply = g.history().length, fen = g.fen();
     star = null;
-    prevLook = (async () => { try { return { ...(await getEngine().analyse(fen, { depth: 12 })), ply, fen }; } catch { return null; } })();
+    prevLook = (async () => {
+      try {
+        const c = await getEngine().candidates(fen, { n: 2, depth: 12 });
+        if (!c.length) return null;
+        const gap = c[1] ? myWin(c[0].score, me, me) - myWin(c[1].score, me, me) : 0;   // a forced move is never "great"
+        return { best: c[0].move, score: c[0].score, pv: [c[0].move], ply, fen, gap };
+      } catch { return null; }
+    })();
     const a = await prevLook;
     if (!alive || over || g.history().length !== ply || !a) return;
     meter(myWin(a.score, me, me));
     if (retrying) { retrying = false; return; }   // after "Try again" the hint is in the coach's words, not an arrow
-    myTurns++;
     const bk = bookNext(learn.opening, g.history());
     let uci: string | null = null, text = "";
     if (bk) {
@@ -384,10 +404,10 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     } else if (mateIn(a.score)) {
       uci = a.best; const n = mateIn(a.score)!;
       text = n === 1 ? t("lpMate1") : t("lpMateN").replace("{n}", num(n));
-    } else if (starTurn(myTurns) && a.best.length >= 4) {
+    } else if (isGreatSpot(a.gap) && a.best.length >= 4) {   // only great moves and mates, the user's rule (#141)
       uci = a.best;
       const pc = new Chess(fen).get(a.best.slice(0, 2) as CjSquare);
-      text = t("lpStarBest").replace("{piece}", pcName(pc?.type ?? "p")).replace("{sq}", a.best.slice(2, 4));
+      text = t("lpStarGreat").replace("{piece}", pcName(pc?.type ?? "p")).replace("{sq}", a.best.slice(2, 4));
     }
     if (uci && uci.length >= 4) {
       const pc = new Chess(fen).get(uci.slice(0, 2) as CjSquare)!;
@@ -408,10 +428,12 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const before = myWin(prev.score, me, me), after = myWin(a.score, them, me);
     const uci = m.from + m.to + (m.promotion ?? "");
     const inBook = bookNext(learn.opening, sansBefore)?.san === m.san;
-    const { label } = gradeMove(before, after, uci === prev.best, inBook);
+    const { label } = gradeMove(before, after, uci === prev.best, inBook, prev.gap);
     meter(after);
+    badge = { sq: m.to as Square, label }; strip(label, m.san); show();
     let why: string;
     if (label === "book") why = t("lpBookMove").replace("{name}", tx(learn.opening.name));
+    else if (label === "great") why = t("lpGreatWhy");
     else if (label === "best" || label === "good") why = t(label === "best" ? "reviewBest" : "reviewGood");
     else {
       const theirMate = a.score.mate !== undefined && a.score.mate > 0;
@@ -423,6 +445,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     }
     gradeHTML = `<b class="tag ${label}">${t(`lbl_${label}` as "lbl_best")}</b> ${esc(m.san)} · ${esc(why)}`;
     coach(gradeHTML, label === "blunder" || label === "mistake" ? "oops" : label === "inaccuracy" ? "think" : "cheer", "", true);
+    if (label === "great") sound.complete();
     if (!pauses(label)) return true;
     // the Try again card (option C's pause): your chance before and after, a small hint from the better move, two buttons
     const best = (() => { try { return new Chess(fenBefore).move({ from: prev.best.slice(0, 2), to: prev.best.slice(2, 4), promotion: prev.best[4] }); } catch { return null; } })();
@@ -435,7 +458,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     return new Promise<boolean>(done => {
       card.querySelector<HTMLButtonElement>("[data-lptry]")!.onclick = () => {
         card.hidden = true; g.undo(); times.length = g.history().length; turnAt = Date.now();
-        gradeHTML = ""; retrying = true; busy = false; show(); turnText();
+        gradeHTML = ""; retrying = true; busy = false; badge = null; strip(null); show(); turnText();
         coach(hint ? `<span class="starline">${esc(hint)}</span>` : null, "think", "", true);
         void learnLook(); done(false);
       };
@@ -567,7 +590,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   root.querySelector<HTMLButtonElement>("[data-undo]")?.addEventListener("click", () => {
     if (busy || over || g.history().length < (me === "w" ? 2 : 3)) return;
     view = null; pre = null; helped = true;
-    g.undo(); g.undo(); times.length = g.history().length; turnAt = Date.now(); star = null; gradeHTML = ""; show(); turnText(); void explain(); void learnLook();   // the bot's reply and your move
+    g.undo(); g.undo(); times.length = g.history().length; turnAt = Date.now(); star = null; gradeHTML = ""; badge = null; strip(null); show(); turnText(); void explain(); void learnLook();   // the bot's reply and your move
   });
   root.querySelector<HTMLButtonElement>("[data-hint]")?.addEventListener("click", async () => {
     if (busy || over) return;

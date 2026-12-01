@@ -186,6 +186,8 @@ export const UI = {
   lpAsWhite: { en: "You play White", pa: "ਤੁਸੀਂ ਚਿੱਟੇ ਨਾਲ ਖੇਡੋਗੇ" }, lpAsBlack: { en: "You play Black", pa: "ਤੁਸੀਂ ਕਾਲੇ ਨਾਲ ਖੇਡੋਗੇ" },
   lvEasy: { en: "Easy", pa: "ਸੌਖਾ" }, lvMedium: { en: "Medium", pa: "ਦਰਮਿਆਨਾ" }, lvHard: { en: "Hard", pa: "ਔਖਾ" },
   lpStarBook: { en: "★ {name}: {piece} to {sq}.", pa: "★ {name}: {piece} {sq} ਉੱਤੇ।" },
+  lpStarGreat: { en: "★ There's a great move here: {piece} to {sq}.", pa: "★ ਇੱਥੇ ਇੱਕ ਸ਼ਾਨਦਾਰ ਚਾਲ ਹੈ: {piece} {sq} ਉੱਤੇ।" },
+  lpGreatWhy: { en: "The one strong move here, and you found it!", pa: "ਇੱਥੇ ਇਹੀ ਇੱਕ ਤਕੜੀ ਚਾਲ ਸੀ, ਅਤੇ ਤੁਸੀਂ ਲੱਭ ਲਈ!" },
   lpStarBest: { en: "★ A strong move: {piece} to {sq}.", pa: "★ ਇੱਕ ਤਕੜੀ ਚਾਲ: {piece} {sq} ਉੱਤੇ।" },
   lpMate1: { en: "★ Checkmate! You can mate in one move.", pa: "★ ਸ਼ਹਿ-ਮਾਤ! ਤੁਸੀਂ ਇੱਕ ਚਾਲ ਵਿੱਚ ਮਾਤ ਦੇ ਸਕਦੇ ਹੋ।" },
   lpMateN: { en: "★ There is a checkmate in {n} moves for you.", pa: "★ ਤੁਹਾਡੇ ਲਈ {n} ਚਾਲਾਂ ਵਿੱਚ ਸ਼ਹਿ-ਮਾਤ ਹੈ।" },

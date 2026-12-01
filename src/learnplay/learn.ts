@@ -1,7 +1,7 @@
 // Learn & play (DECISIONS #139): the pure part, DOM-free and tested in test/learnplay.test.ts.
 // You pick an opening from the course and a level; the computer answers at that level, keeping to the opening's own
-// line while you do. On your turn a star move can be shown (the line's next move, or now and then Stockfish's best),
-// a checkmate is always pointed out, and after your move a meter and a grade say how it went.
+// line while you do. On your turn a star move is shown only for the line's next move, a great move (#141) or a
+// checkmate, and after your move a meter, a coloured strip, a badge and the coach say how it went.
 import type { Text } from "../lesson/types";
 import { BOTS, type Bot } from "../bots/bots";
 import { COURSE, type CourseOpening } from "../content/course";
@@ -36,12 +36,17 @@ export const myWin = (score: Score, sideToMove: "w" | "b", me: "w" | "b") => {
   return me === "w" ? w : 100 - w;
 };
 
-export type LearnLabel = "book" | "best" | "good" | "inaccuracy" | "mistake" | "blunder";
+export type LearnLabel = "great" | "book" | "best" | "good" | "inaccuracy" | "mistake" | "blunder";
+/** A great move (DECISIONS #141, like chess.com's): the best move is at least this many points of win chance better
+ *  than the second best, so it is the one strong move. A star shows it, and playing it is graded Great. */
+export const GREAT_GAP = 15;
+export const isGreatSpot = (gap: number) => gap >= GREAT_GAP;
 /** Grade your move from your win chance before and after it (the Game Review's thresholds, DECISIONS #73).
  *  A move of the opening's own line is "book" unless it threw away 10 points or more. */
-export function gradeMove(before: number, after: number, playedBest: boolean, inBook: boolean): { label: LearnLabel; drop: number } {
+export function gradeMove(before: number, after: number, playedBest: boolean, inBook: boolean, gap = 0): { label: LearnLabel; drop: number } {
   const drop = Math.max(0, before - after);
   if (inBook && drop < 10) return { label: "book", drop };
+  if (playedBest && isGreatSpot(gap)) return { label: "great", drop };
   return { label: gradeLabel(drop, playedBest), drop };
 }
 /** Mistakes and blunders pause the game with "Try again" (the user's pick, 2026-12-01). */
@@ -50,5 +55,3 @@ export const pauses = (l: LearnLabel) => l === "mistake" || l === "blunder";
 /** Mate for the side to move, in moves (1 = mate now), or null. */
 export const mateIn = (s: Score): number | null => (s.mate !== undefined && s.mate > 0 ? s.mate : null);
 
-/** Out of the opening's line, a Stockfish star comes "every now and then": on every third turn of yours. */
-export const starTurn = (myTurnNo: number) => myTurnNo % 3 === 0;
