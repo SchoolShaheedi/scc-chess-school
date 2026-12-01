@@ -233,7 +233,10 @@ function runChoose(ex: ChooseExercise, c: Ctx): Cleanup {
 }
 
 /** Asks which piece a pawn becomes. Resolves to "q" | "r" | "b" | "n". */
-export function pickPromotion(c: Ctx, color: "w" | "b"): Promise<string> {
+export function pickPromotion(c: Ctx, color: "w" | "b", to?: Square): Promise<string> {
+  // DECISIONS #145: on the board, over the promotion square, when the square is known; the row below the board otherwise
+  const kinds = ["q", "r", "b", "n"] as const;
+  if (to) return c.board.choose(to, kinds.map(p => `${color}${p.toUpperCase()}` as PieceCode), t("promoteTo")).then(i => kinds[i]);
   return new Promise(resolve => {
     c.extra.innerHTML = `<div class="promo"><b>${t("promoteTo")}</b>${(["q", "r", "b", "n"] as const).map(p =>
       `<button data-p="${p}" aria-label="${p}">${pieceHTML(`${color}${p.toUpperCase()}` as PieceCode)}</button>`).join("")}</div>`;
@@ -279,7 +282,7 @@ function runPlay(ex: PlayExercise, c: Ctx): Cleanup {
       if (done || busy) return;
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { mistakes++; c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); help(); return; }
-      const promo = legal[0].promotion ? await pickPromotion(c, me) : "";
+      const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : "";
       const uci = from + to + promo;
       const v = judge(game.fen(), uci, ex.goal);
       if (v.ok) {
@@ -342,7 +345,7 @@ function runMateVs(ex: MateVsExercise, c: Ctx): Cleanup {
       if (done || busy) return;
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); return; }
-      const promo = legal[0].promotion ? await pickPromotion(c, me) : undefined;
+      const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : undefined;
       game.move({ from, to, promotion: promo }); moves++; show([from, to], true); counter();
       if (game.isCheckmate()) { done = true; c.say(t("checkmate"), "ok"); c.done(mistakes); return; }
       if (game.isStalemate()) return fail("mateStalemate");
@@ -398,7 +401,7 @@ function runEngineVs(ex: EngineVsExercise, c: Ctx): Cleanup {
       if (done || busy) return;
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); return; }
-      const promo = legal[0].promotion ? await pickPromotion(c, me) : undefined;
+      const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : undefined;
       const mv = game.move({ from, to, promotion: promo }); moves++; show([from, to], true); counter();
       busy = true; c.status(t("engineThinking"));
       // judge the move first: has it already met the goal, or thrown the result away?
@@ -470,7 +473,7 @@ function runBotGame(ex: BotGameExercise, c: Ctx): Cleanup {
       if (done || busy) return;
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); return; }
-      const promo = legal[0].promotion ? await pickPromotion(c, me) : undefined;
+      const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : undefined;
       const mv = game.move({ from, to, promotion: promo }); show([from, to], true);
       if (await settle(miniGameResult(game, me, ex.goal, mv))) return;
       busy = true; c.status(t("engineThinking"));
@@ -550,7 +553,7 @@ function runEngineBest(ex: EngineBestExercise, c: Ctx): Cleanup {
       if (busy || done) return;
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); return; }
-      const promo = legal[0].promotion ? await pickPromotion(c, me) : undefined;
+      const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : undefined;
       busy = true; c.status(t("engineThinking"));
       const trial = new Chess(ex.fen); trial.move({ from, to, promotion: promo });
       c.board.set(placementFromFen(trial.fen()), { lastMove: [from, to] }, [from, to]);

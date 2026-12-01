@@ -94,7 +94,7 @@ export function battleScreen(root: HTMLElement, id: string, go: Go): () => void 
           const legal = movesFor(game, from as CjSquare, to as CjSquare);
           // an illegal drop is a slip of the finger: explained, never sent to the server, never a miss
           if (!legal.length) { board!.shake(to); say(refusal(game.fen(), from, to), "no"); return; }
-          const pr = legal[0].promotion ? await promotion(ctx(), learner) : undefined;
+          const pr = legal[0].promotion ? await promotion(ctx(), learner, legal[0].to as CjSquare) : undefined;
           const uci = legal[0].from + legal[0].to + (pr ?? "");
           busy = true;
           game.move({ from: legal[0].from, to: legal[0].to, promotion: pr });

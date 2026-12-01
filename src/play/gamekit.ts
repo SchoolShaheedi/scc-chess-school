@@ -20,8 +20,8 @@ export function movesFor(g: Chess, from: Square, to: Square): Move[] {
 
 type Ctx = Parameters<typeof pickPromotion>[0];
 /** Auto-queen when the learner has switched it on; otherwise ask, as before. */
-export const promotion = (ctx: Ctx, colour: "w" | "b"): Promise<string> =>
-  store.get().autoQueen ? Promise.resolve("q") : pickPromotion(ctx, colour);
+export const promotion = (ctx: Ctx, colour: "w" | "b", to?: Square): Promise<string> =>
+  store.get().autoQueen ? Promise.resolve("q") : pickPromotion(ctx, colour, to);
 
 /** Premoves are for Junior and Adult (DECISIONS #84): a young child would make moves by accident. */
 export const premovesOn = () => store.get().premove ?? store.get().look !== "young";

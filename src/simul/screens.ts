@@ -144,7 +144,7 @@ export function simulScreen(root: HTMLElement, classId: string, go: Go): () => v
             const legal = movesFor(c, from as CjSquare, to as CjSquare);
             if (!legal.length) { board!.shake(to); note = refusal(c.fen(), from, to); root.querySelector<HTMLElement>("[data-note]")!.textContent = note; return; }
             promoting = !!legal[0].promotion;
-            const pr = legal[0].promotion ? await promotion(ctx, "w") : undefined;
+            const pr = legal[0].promotion ? await promotion(ctx, "w", legal[0].to as CjSquare) : undefined;
             promoting = false; if (!alive) return;
             const uci = legal[0].from + legal[0].to + (pr ?? "");
             busy = true;

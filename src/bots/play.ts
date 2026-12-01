@@ -153,8 +153,8 @@ const oddsName = (o: Exclude<Odds, "none">) => t(`pc${ODDS_PIECE[o][1]}` as Para
 const oddsPiece = (o: Exclude<Odds, "none">) => `${ODDS_PIECE[o][0]}-${oddsName(o)}`;
 
 /** Learn & play (DECISIONS #139): the chosen opening against the chosen level, with the meter, star moves and grades. */
-export function playLearn(root: HTMLElement, opening: CourseOpening, level: Level, go: (h: string) => void): () => void {
-  return game(root, LEVELS[level], opening.side, go, "#/learnplay", undefined, undefined, undefined, "none", false, undefined, undefined, { opening });
+export function playLearn(root: HTMLElement, opening: CourseOpening, level: Level, go: (h: string) => void, tc = "none"): () => void {
+  return game(root, LEVELS[level], opening.side, go, "#/learnplay", undefined, undefined, undefined, tc, false, undefined, undefined, { opening });
 }
 
 /** A level's boss, round 3 (DECISIONS #109): a real game against the hero, as White, no take-backs, unrated. */
@@ -183,7 +183,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   const tcDef = TCS.find(x => x[0] === tc);
   // the clock is charged from the side that moved first, so a game from a set position starts the right clock
   let clock: Clock | null = tcDef && tcDef[1] ? { ...newClock(tcDef[1], tcDef[2]), turn: g.turn() } : null;
-  const help = (bot.help || !!learn) && !clock;   // take-backs and hints would make a clock meaningless; Learn & play always lets you go back (#144)
+  const help = (bot.help && !clock) || !!learn;   // take-backs and hints would make a clock meaningless; Learn & play always lets you go back (#144)
   const hintOk = help && variant === "none";   // Stockfish's hint knows only standard chess
   // DECISIONS #94: no coach for the 16+ look, unless they asked for one (Play vs Coach, #108)
   const lookOf = store.get().look, coached = lookOf !== "adult" || coachMode || !!learn;
@@ -338,7 +338,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const legal = movesFor(g, from, to);
     if (!legal.length) { board.shake(to); say(refusal(g.fen(), from, to)); return; }
     busy = true;
-    const pr = legal[0].promotion ? promo ?? await promotion(ctx, me) : undefined;
+    const pr = legal[0].promotion ? promo ?? await promotion(ctx, me, legal[0].to as Square) : undefined;
     if (over) return;   // the clock ran out while the promotion choice was open
     if (clock) { const f = flagged(clock, Date.now()); if (f) { checkEnd(false, f); bars(); return; } }   // flagged but not yet noticed by the timer: the move is refused
     const before = new Set(hanging(g.fen(), me).map(h => h.sq));

@@ -42,7 +42,7 @@ import { dueCount, openingsHub, openingsOpen, trainOpenings } from "./openings/s
 import { botById, MINI_RACE, nextOpponent } from "./bots/bots";
 import { botList, playBot, playLearn } from "./bots/play";
 import { learnPlaySetup } from "./learnplay/screen";
-import { learnOpening, LEVEL_IDS, type Level as LearnLevel } from "./learnplay/learn";
+import { LEARN_CLOCKS, type LearnClock, learnOpening, LEVEL_IDS, type Level as LearnLevel } from "./learnplay/learn";
 import { powerSetup } from "./power/screen";
 import { friendSetup } from "./play/friend";
 import { analysisBoard } from "./analysis/screen";
@@ -574,7 +574,8 @@ function route() {
   if (page === "editor") { teardown = boardEditor(app, go); return; }   // DECISIONS #115
   if (page === "learnplay") {   // Learn & play (DECISIONS #139): the setup, then #/learnplay/<opening>/<level>
     const o = arg ? learnOpening(arg) : undefined;
-    if (o && LEVEL_IDS.includes(sub as LearnLevel)) { teardown = playLearn(app, o, sub as LearnLevel, go); return; }
+    const [lv, clk] = (sub ?? "").split("_");   // e.g. "hard_3+2": a level, and a clock when one was picked (#145)
+    if (o && LEVEL_IDS.includes(lv as LearnLevel)) { teardown = playLearn(app, o, lv as LearnLevel, go, LEARN_CLOCKS.includes(clk as LearnClock) ? clk : "none"); return; }
     return learnPlaySetup(app, go);
   }
   if (page === "play") {

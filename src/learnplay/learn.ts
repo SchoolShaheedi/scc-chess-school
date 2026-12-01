@@ -26,6 +26,10 @@ export const LEVELS: Record<Level, Bot> = {
   master: { ...bot("bagh"), rating: 3000, depth: 16, spread: 2, temp: 1, careless: 0 },
 };
 
+/** The clocks Learn & play offers (DECISIONS #145): the same ids as the bot game's, so its clock code runs them. */
+export const LEARN_CLOCKS = ["none", "10", "5", "3+2"] as const;
+export type LearnClock = typeof LEARN_CLOCKS[number];
+
 export const learnOpening = (id: string): CourseOpening | undefined => COURSE.find(o => o.id === id);
 
 /** The opening's line, while the game is still on it: the next move and the course's note for it. */

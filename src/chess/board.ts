@@ -226,6 +226,24 @@ export class Board {
     }
     this.io.onMove?.(from, to);
   }
+  /** Promotion (DECISIONS #145, like chess.com): the choice opens ON the board, as a column of pieces starting on the
+   *  promotion square and running towards the middle. Resolves with the index picked. */
+  choose(sq: Square, codes: PieceCode[], label: string): Promise<number> {
+    this.el.querySelector(".promopick")?.remove();
+    const [x, y] = this.xy(sq);   // centre of the square in 0..8 board units, as drawn (flip included)
+    const down = y < 4, col = Math.floor(x), row = Math.floor(y);
+    const wrap = document.createElement("div");
+    wrap.className = "promopick";
+    wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", label);
+    wrap.innerHTML = `<div class="promoshade"></div><div class="promocol" style="left:${col * 12.5}%;${down ? `top:${row * 12.5}%` : `top:${(row - codes.length + 1) * 12.5}%`}">${(down ? codes : [...codes].reverse()).map(c =>
+      `<button type="button" data-pc="${codes.indexOf(c)}" aria-label="${pieceName(c)}">${pieceHTML(c)}</button>`).join("")}</div>`;
+    this.el.appendChild(wrap);
+    wrap.querySelector<HTMLButtonElement>(`[data-pc="0"]`)?.focus();
+    return new Promise(resolve => wrap.querySelectorAll<HTMLButtonElement>("[data-pc]").forEach(b => b.onclick = e => {
+      e.stopPropagation(); wrap.remove(); resolve(+b.dataset.pc!);
+    }));
+  }
+
   private showConfirm(from: Square, to: Square) {
     this.bar?.remove();
     const bar = this.bar = document.createElement("div");

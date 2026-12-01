@@ -1506,3 +1506,12 @@ html.wide .mateshub .botlist { display: grid; grid-template-columns: 1fr 1fr; ga
 .seg.lplevels { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
 @keyframes invite { 0%, 100% { box-shadow: 0 0 0 0 rgba(240,192,72,0); } 30%, 70% { box-shadow: 0 0 0 3px #F0C048, 0 0 16px 4px rgba(240,192,72,.6); } }
 .btn.invite { animation: invite 1.2s ease-in-out 2; }
+
+/* Promotion on the board (DECISIONS #145, like chess.com): a column of the four pieces over the promotion square */
+.promopick { position: absolute; inset: 0; z-index: 20; }
+.promoshade { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+.promocol { position: absolute; width: 12.5%; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(0,0,0,.5); border-radius: 6px; overflow: hidden; }
+.promocol button { aspect-ratio: 1; width: 100%; border: 0; padding: 6%; background: #F4EAD6; cursor: pointer; display: grid; place-items: center; }
+.promocol button + button { border-top: 1px solid #D8C9A8; }
+.promocol button:hover, .promocol button:focus-visible { background: #F0C048; outline: none; }
+.promocol button > * { width: 100%; height: 100%; }

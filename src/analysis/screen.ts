@@ -159,7 +159,7 @@ export function analysisBoard(root_: HTMLElement, go: Go): () => void {
     onMove: async (from, to) => {
       const g = pos(), legal = movesFor(g, from, to);
       if (!legal.length) { board.shake(to); q("[data-line]").textContent = refusal(g.fen(), from, to); return; }
-      const promo = legal[0].promotion ? await promotion(ctx, g.turn()) : undefined;
+      const promo = legal[0].promotion ? await promotion(ctx, g.turn(), legal[0].to as Square) : undefined;
       // a move that differs from the game's next move becomes a side-line; the rest of the game stays
       path = addMove(tree, path, legal[0].from + legal[0].to + (promo ?? ""));
       refresh();

@@ -134,7 +134,7 @@ function powerGame(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) =
     const g = new Chess(st.fen), legal = movesFor(g, from, to);
     if (!legal.length) { board.shake(to); return; }
     busy = true;
-    const pr = legal[0].promotion ? await promotion(ctx, me) : undefined;
+    const pr = legal[0].promotion ? await promotion(ctx, me, legal[0].to as Square) : undefined;
     if (over) return;
     const m = g.move({ from, to, promotion: pr }), gem = gemFor(st, m);
     let change = false;
