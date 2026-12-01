@@ -1,0 +1,54 @@
+// Learn & play (DECISIONS #139): the pure part, DOM-free and tested in test/learnplay.test.ts.
+// You pick an opening from the course and a level; the computer answers at that level, keeping to the opening's own
+// line while you do. On your turn a star move can be shown (the line's next move, or now and then Stockfish's best),
+// a checkmate is always pointed out, and after your move a meter and a grade say how it went.
+import type { Text } from "../lesson/types";
+import { BOTS, type Bot } from "../bots/bots";
+import { COURSE, type CourseOpening } from "../content/course";
+import { label as gradeLabel, whiteWin } from "../review/grade";
+import type { Score } from "../engine/uci";
+
+export type Level = "easy" | "medium" | "hard";
+export const LEVEL_IDS: Level[] = ["easy", "medium", "hard"];
+
+const bot = (id: string) => BOTS.find(b => b.id === id)!;
+/** Easy and Medium are Chakor and Cheeta; Hard sits between Baaz (~1300) and Bhaalu (~1700), with Baaz's picture.
+ *  The names stay the bots' own, so the player knows who they are playing. */
+export const LEVELS: Record<Level, Bot> = {
+  easy: bot("kesri"),
+  medium: bot("ghorsavaar"),
+  hard: { ...bot("teer"), rating: 1500, depth: 8, spread: 4, temp: 55, careless: 0.03 },
+};
+
+export const learnOpening = (id: string): CourseOpening | undefined => COURSE.find(o => o.id === id);
+
+/** The opening's line, while the game is still on it: the next move and the course's note for it. */
+export function bookNext(o: CourseOpening, played: string[]): { san: string; note?: Text } | null {
+  const line = o.main.moves;
+  if (played.length >= line.length) return null;
+  for (let i = 0; i < played.length; i++) if (played[i] !== line[i]) return null;
+  return { san: line[played.length], note: o.main.notes[played.length] };
+}
+
+/** Your chance of winning, 0..100, from a score given for the side to move. */
+export const myWin = (score: Score, sideToMove: "w" | "b", me: "w" | "b") => {
+  const w = whiteWin(score, sideToMove === "w");
+  return me === "w" ? w : 100 - w;
+};
+
+export type LearnLabel = "book" | "best" | "good" | "inaccuracy" | "mistake" | "blunder";
+/** Grade your move from your win chance before and after it (the Game Review's thresholds, DECISIONS #73).
+ *  A move of the opening's own line is "book" unless it threw away 10 points or more. */
+export function gradeMove(before: number, after: number, playedBest: boolean, inBook: boolean): { label: LearnLabel; drop: number } {
+  const drop = Math.max(0, before - after);
+  if (inBook && drop < 10) return { label: "book", drop };
+  return { label: gradeLabel(drop, playedBest), drop };
+}
+/** Mistakes and blunders pause the game with "Try again" (the user's pick, 2026-12-01). */
+export const pauses = (l: LearnLabel) => l === "mistake" || l === "blunder";
+
+/** Mate for the side to move, in moves (1 = mate now), or null. */
+export const mateIn = (s: Score): number | null => (s.mate !== undefined && s.mate > 0 ? s.mate : null);
+
+/** Out of the opening's line, a Stockfish star comes "every now and then": on every third turn of yours. */
+export const starTurn = (myTurnNo: number) => myTurnNo % 3 === 0;

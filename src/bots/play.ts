@@ -35,6 +35,9 @@ import { courseOpening } from "../content/course";
 import { commentary, type Threat } from "./commentary";
 import { coachHTML, type Mood } from "../coach";
 import { ask } from "../ui/dialog";
+import type { CourseOpening } from "../content/course";
+import { bookNext, gradeMove, LEVELS, type Level, mateIn, myWin, pauses, starTurn } from "../learnplay/learn";
+import type { Analysis } from "../engine/uci";
 
 const art = (b: Bot, mood: "neutral" | "win" | "lose") => `<img class="botart" src="${b.art ?? `art/bots/${b.id}`}-${mood}.webp" alt="">`;
 const fill = (s: string, b: Bot) => s.replace("{bot}", tx(b.name));
@@ -144,13 +147,18 @@ const oddsName = (o: Exclude<Odds, "none">) => t(`pc${ODDS_PIECE[o][1]}` as Para
 /** "f-pawn", "b-knight", "a-rook": the piece the bot gives. */
 const oddsPiece = (o: Exclude<Odds, "none">) => `${ODDS_PIECE[o][0]}-${oddsName(o)}`;
 
+/** Learn & play (DECISIONS #139): the chosen opening against the chosen level, with the meter, star moves and grades. */
+export function playLearn(root: HTMLElement, opening: CourseOpening, level: Level, go: (h: string) => void): () => void {
+  return game(root, LEVELS[level], opening.side, go, "#/learnplay", undefined, undefined, undefined, "none", false, undefined, undefined, { opening });
+}
+
 /** A level's boss, round 3 (DECISIONS #109): a real game against the hero, as White, no take-backs, unrated. */
 export function playBoss(root: HTMLElement, bot: Bot, go: (h: string) => void, back: string, onDone: (r: "won" | "lost" | "draw") => void): () => void {
   return game(root, bot, "w", go, back, undefined, undefined, undefined, "none", false, onDone);
 }
 
 function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => void, back: string, testLevel?: number, race?: number, startFen?: string, tc = "none", coachMode = false,
-  bossDone?: (r: "won" | "lost" | "draw") => void, special?: { odds: Odds; variant: Variant }): () => void {
+  bossDone?: (r: "won" | "lost" | "draw") => void, special?: { odds: Odds; variant: Variant }, learn?: { opening: CourseOpening }): () => void {
   const g = startFen ? new Chess(startFen) : new Chess();
   // odds and variant games are unrated, like Play vs Coach (DECISIONS #108), and do not count as a bot win
   const odds = special?.odds ?? "none", variant = special?.variant ?? "none", unrated = odds !== "none" || variant !== "none";
@@ -166,22 +174,24 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   let turnAt = Date.now();
   // a game with a take-back or a hint, or a capture race, doesn't move the playing rating (full check 2026-10-08)
   // a game with the coach explaining every move (DECISIONS #108) is unrated, like one with take-backs
-  let helped = coachMode;
+  let helped = coachMode || !!learn;   // Learn & play is unrated too
   const tcDef = TCS.find(x => x[0] === tc);
   // the clock is charged from the side that moved first, so a game from a set position starts the right clock
   let clock: Clock | null = tcDef && tcDef[1] ? { ...newClock(tcDef[1], tcDef[2]), turn: g.turn() } : null;
   const help = bot.help && !clock;   // take-backs and hints would make a clock meaningless
   const hintOk = help && variant === "none";   // Stockfish's hint knows only standard chess
   // DECISIONS #94: no coach for the 16+ look, unless they asked for one (Play vs Coach, #108)
-  const lookOf = store.get().look, coached = lookOf !== "adult" || coachMode;
+  const lookOf = store.get().look, coached = lookOf !== "adult" || coachMode || !!learn;
   root.innerHTML = `<div class="screen">
     <div class="lessonbar"><button class="iconbtn" data-back aria-label="${t("back")}">${icon("chevronLeft")}</button>
       <h1 class="grow">${tx(bot.name)} <small>~${num(bot.rating)}</small></h1></div>
     ${unrated ? `<p class="note vline" data-vline></p>` : ""}
+    ${learn ? `<div class="lmeter" data-lmeter role="meter" aria-label="${t("lpMeterLabel")}" aria-valuemin="0" aria-valuemax="100"></div>` : ""}
     <div class="pbar" data-top></div>
-    <div class="frame"><div class="boardwrap" data-board></div><div class="overcard" data-card hidden></div></div>
+    <div class="frame"><div class="boardwrap" data-board></div><div class="overcard" data-card hidden></div>${learn ? `<div class="lpause" data-lpause hidden></div>` : ""}</div>
     <div class="pbar" data-bottom></div>
     ${coached ? `<div class="coach gcoach"><div class="av" data-cav></div><div class="bubble" data-csay aria-live="polite"></div></div>` : ""}
+    ${learn ? `<div class="coachbtns"><button class="btn ghost" data-lphide>${t("lpHide")}</button></div>` : ""}
     ${coachMode ? `<div class="coachbtns"><button class="btn ghost" data-cshow>${t("coachShow")}</button><button class="btn ghost" data-cquiet>${t("coachQuiet")}</button></div>` : ""}
     <p class="gstate" data-state aria-live="polite"></p>
     <div class="moverow"><button class="iconbtn" data-prev aria-label="${t("movePrev")}">${icon("chevronLeft")}</button>
@@ -197,7 +207,8 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   const board = new Board(root.querySelector("[data-board]")!, { flip: me === "b", game: true });
   root.querySelector(".screen")?.classList.add("gamescreen");   // DECISIONS #110 (look C): games are black and gold
   root.querySelector<HTMLElement>(".screen")!.dataset.botgame = "1";   // DECISIONS #128: the wide panel's tabs are for this game only
-  if (startFen) root.querySelector<HTMLElement>(".screen")!.dataset.setpos = "1";   // its moves do not start from the usual position
+  if (startFen) root.querySelector<HTMLElement>(".screen")!.dataset.setpos = "1";
+  if (learn) root.querySelector<HTMLElement>(".screen")!.dataset.learn = "1";   // the wide panel opens on its Coach tab   // its moves do not start from the usual position
   root.querySelector(".lessonbar")!.insertAdjacentHTML("beforeend", gameMenuButton());   // DECISIONS #115
   wireGameMenu(root, board, coachMode);
   const extra = root.querySelector<HTMLElement>("[data-extra]")!;
@@ -241,7 +252,8 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const p = positionAt(g, at);
     const live = view === null && coachMode && !over;
     board.set(placementFromFen(p.fen), { lastMove: p.last, check: at === n ? checkSquare(g) : undefined, premove: pre ?? undefined,
-      arrows: arrows ?? (live && showIdea ? ideaArrow : undefined), threats: live && !quiet ? threatArrow : undefined },
+      arrows: arrows ?? (live && showIdea ? ideaArrow : undefined), threats: live && !quiet ? threatArrow : undefined,
+      ...(learn && view === null && !over && star && starsOn ? { starMove: [star.from, star.to] as [Square, Square], ghost: { sq: star.to, piece: star.piece } } : {}) },
       anim && view === null && p.last ? p.last : undefined);
     const list = root.querySelector<HTMLElement>("[data-moves]")!;
     const off = h[0]?.color === "b" ? 1 : 0;   // a game from a set position with Black to move numbers "1... e5"
@@ -284,7 +296,10 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     let mv: string;
     try {
       const eng = getEngine();   // fresh each time: a dead engine is replaced by a new one (engine/browser.ts)
-      mv = await botMove(eng, g.fen(), legal, bot, Math.random, g.history());
+      // Learn & play: while the game is still on the opening's line, the computer keeps to it
+      const bk = learn ? bookNext(learn.opening, g.history()) : null;
+      const bkMove = bk ? new Chess(g.fen()).move(bk.san, { strict: false }) : null;
+      mv = bkMove ? bkMove.from + bkMove.to + (bkMove.promotion ?? "") : await botMove(eng, g.fen(), legal, bot, Math.random, g.history());
       // a variant: take a win, avoid letting you win next move (src/bots/variants.ts); the engine's other candidates are asked only when needed
       if (variant !== "none") {
         const vs = vstate();
@@ -303,6 +318,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     turnText();
     trapAlert();
     void explain();
+    void learnLook();
     // the premove plays at once if it is still legal (promoting to a queen, as premoves do); otherwise it is dropped
     if (queued && view === null && movesFor(g, queued[0], queued[1]).length) { await wait(120); if (alive && !over && !busy) await play(queued[0], queued[1], "q"); }
   }
@@ -315,8 +331,15 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     if (over) return;   // the clock ran out while the promotion choice was open
     if (clock) { const f = flagged(clock, Date.now()); if (f) { checkEnd(false, f); bars(); return; } }   // flagged but not yet noticed by the timer: the move is refused
     const before = new Set(hanging(g.fen(), me).map(h => h.sq));
+    const sansBefore = g.history(), fenBefore = g.fen();
     times[g.history().length] = Date.now() - turnAt;
+    star = null;   // Learn & play: the star was for the move just made
     const m = g.move({ from: legal[0].from, to: legal[0].to, promotion: pr }); tick(); show(true);
+    if (learn) {
+      if (checkEnd()) return;
+      if (await judge(m, sansBefore, fenBefore)) await reply();
+      return;
+    }
     if (!g.isGameOver()) {
       // a newly hanging piece outranks praise: warn only where a take-back is on, and never in a level test
       const fresh = help && !testLevel ? hanging(g.fen(), me).find(h => !before.has(h.sq) || h.sq === m.to) : undefined;
@@ -325,6 +348,97 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
       else coach(null);
     }
     if (!checkEnd()) await reply();
+  }
+
+  // ---- Learn & play (DECISIONS #139) ----
+  let star: { from: Square; to: Square; piece: PieceCode } | null = null, starsOn = true, retrying = false, myTurns = 0;
+  let prevLook: Promise<(Analysis & { ply: number; fen: string }) | null> = Promise.resolve(null), gradeHTML = "";
+  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const pct = (x: number) => num(Math.round(x));
+  function meter(mine: number) {
+    const el = root.querySelector<HTMLElement>("[data-lmeter]"); if (!el) return;
+    const m = Math.max(0, Math.min(100, mine));
+    el.setAttribute("aria-valuenow", String(Math.round(m)));
+    el.innerHTML = `<span>${t("you")} <b>${pct(m)}%</b></span><div class="hbar"><i style="width:${m}%"></i></div><span><b>${pct(100 - m)}%</b> ${tx(bot.name)}</span>`;
+  }
+  const sanOf = (fen: string, uci: string) => { try { return new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san; } catch { return uci; } };
+  /** Your turn: look at the position, set the meter, and maybe show a star move (the opening's own, a mate, or now and then the best). */
+  async function learnLook() {
+    if (!learn || over || g.turn() !== me) return;
+    const ply = g.history().length, fen = g.fen();
+    star = null;
+    prevLook = (async () => { try { return { ...(await getEngine().analyse(fen, { depth: 12 })), ply, fen }; } catch { return null; } })();
+    const a = await prevLook;
+    if (!alive || over || g.history().length !== ply || !a) return;
+    meter(myWin(a.score, me, me));
+    if (retrying) { retrying = false; return; }   // after "Try again" the hint is in the coach's words, not an arrow
+    myTurns++;
+    const bk = bookNext(learn.opening, g.history());
+    let uci: string | null = null, text = "";
+    if (bk) {
+      const mv = new Chess(fen).move(bk.san, { strict: false });
+      uci = mv.from + mv.to;
+      text = t("lpStarBook").replace("{name}", tx(learn.opening.name)).replace("{piece}", pcName(mv.piece)).replace("{sq}", mv.to) + (bk.note ? " " + tx(bk.note) : "");
+    } else if (mateIn(a.score)) {
+      uci = a.best; const n = mateIn(a.score)!;
+      text = n === 1 ? t("lpMate1") : t("lpMateN").replace("{n}", num(n));
+    } else if (starTurn(myTurns) && a.best.length >= 4) {
+      uci = a.best;
+      const pc = new Chess(fen).get(a.best.slice(0, 2) as CjSquare);
+      text = t("lpStarBest").replace("{piece}", pcName(pc?.type ?? "p")).replace("{sq}", a.best.slice(2, 4));
+    }
+    if (uci && uci.length >= 4) {
+      const pc = new Chess(fen).get(uci.slice(0, 2) as CjSquare)!;
+      star = { from: uci.slice(0, 2) as Square, to: uci.slice(2, 4) as Square, piece: `${pc.color}${pc.type.toUpperCase()}` as PieceCode };
+    }
+    const starLine = uci && starsOn ? `<span class="starline">${esc(text)}</span>` : "";
+    if (gradeHTML || starLine) coach(`${gradeHTML}${gradeHTML && starLine ? "<br>" : ""}${starLine}`, starLine ? "cheer" : "happy", "", true);
+    show();
+  }
+  /** After your move: grade it. Returns true to let the computer answer, false while the Try again card is up. */
+  async function judge(m: { san: string; from: string; to: string; promotion?: string }, sansBefore: string[], fenBefore: string): Promise<boolean> {
+    const prev = await prevLook;
+    if (!learn || !prev || prev.ply !== sansBefore.length || !alive || over) { gradeHTML = ""; return alive && !over; }
+    coach(t("coachLooking"), "think");
+    let a: Analysis;
+    try { a = await getEngine().analyse(g.fen(), { depth: 12 }); } catch { gradeHTML = ""; coach(null); return alive && !over; }
+    if (!alive || over) return false;
+    const before = myWin(prev.score, me, me), after = myWin(a.score, them, me);
+    const uci = m.from + m.to + (m.promotion ?? "");
+    const inBook = bookNext(learn.opening, sansBefore)?.san === m.san;
+    const { label } = gradeMove(before, after, uci === prev.best, inBook);
+    meter(after);
+    let why: string;
+    if (label === "book") why = t("lpBookMove").replace("{name}", tx(learn.opening.name));
+    else if (label === "best" || label === "good") why = t(label === "best" ? "reviewBest" : "reviewGood");
+    else {
+      const theirMate = a.score.mate !== undefined && a.score.mate > 0;
+      let took: { captured?: string; to: string } | null = null;
+      try { took = a.best.length >= 4 ? new Chess(g.fen()).move({ from: a.best.slice(0, 2), to: a.best.slice(2, 4), promotion: a.best[4] }) : null; } catch { took = null; }
+      why = theirMate ? t("lpWhyMate").replace("{bot}", tx(bot.name))
+        : took?.captured ? t("lpWhyTake").replace("{bot}", tx(bot.name)).replace("{piece}", pcName(took.captured)).replace("{sq}", took.to)
+        : t("lpWhyBetter").replace("{move}", sanOf(fenBefore, prev.best));
+    }
+    gradeHTML = `<b class="tag ${label}">${t(`lbl_${label}` as "lbl_best")}</b> ${esc(m.san)} · ${esc(why)}`;
+    coach(gradeHTML, label === "blunder" || label === "mistake" ? "oops" : label === "inaccuracy" ? "think" : "cheer", "", true);
+    if (!pauses(label)) return true;
+    // the Try again card (option C's pause): your chance before and after, a small hint from the better move, two buttons
+    const best = (() => { try { return new Chess(fenBefore).move({ from: prev.best.slice(0, 2), to: prev.best.slice(2, 4), promotion: prev.best[4] }); } catch { return null; } })();
+    const hint = !best ? "" : best.san.includes("+") || best.san.includes("#") ? t("lpHintCheck") : best.captured ? t("lpHintTake") : t("lpHintPiece").replace("{piece}", pcName(best.piece));
+    const card = root.querySelector<HTMLElement>("[data-lpause]")!;
+    card.innerHTML = `<b class="tag ${label}">${t(`lbl_${label}` as "lbl_best")}</b>
+      <p>${esc(t("lpPauseBody").replace("{a}", pct(before)).replace("{b}", pct(after)))}</p>${hint ? `<p class="hint">${esc(hint)}</p>` : ""}
+      <div class="two"><button class="btn gold" data-lptry>${t("lpTryAgain")}</button><button class="btn ghost" data-lpkeep>${t("lpKeep")}</button></div>`;
+    card.hidden = false;
+    return new Promise<boolean>(done => {
+      card.querySelector<HTMLButtonElement>("[data-lptry]")!.onclick = () => {
+        card.hidden = true; g.undo(); times.length = g.history().length; turnAt = Date.now();
+        gradeHTML = ""; retrying = true; busy = false; show(); turnText();
+        coach(hint ? `<span class="starline">${esc(hint)}</span>` : null, "think", "", true);
+        void learnLook(); done(false);
+      };
+      card.querySelector<HTMLButtonElement>("[data-lpkeep]")!.onclick = () => { card.hidden = true; done(alive && !over); };
+    });
   }
 
   /** Play vs Coach: on your turn, the threat and the idea in one bubble, from facts (src/bots/commentary.ts). */
@@ -365,7 +479,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const lost = !won && !flagDraw && (resigned || vw === them || (!vw && g.isCheckmate() && g.turn() === me) || raceLost || flag === me);
     const how = resigned ? t("byResign") : flag ? t("byTime") : vw ? t(variant === "koth" ? "byKoth" : "byThreeCheck") : g.isCheckmate() ? t("byMate") : raceWon || raceLost ? t("byRace").replace("{n}", num(race!)) : g.isStalemate() ? t("byStalemate") : t("byRule");
     // a boss game is the hero's, not a bot's: it counts as practice, never as a bot win or for the rating
-    if (bossDone || unrated || botFailed) store.recordPractice();
+    if (bossDone || unrated || botFailed || learn) store.recordPractice();
     else store.recordGame(bot.id, won, helped || race ? undefined : bot.rating, won ? 1 : lost ? 0 : 0.5, clock ? tc : "none");
     if (won && testLevel) store.recordTest(testLevel, 1, true);
     lastResult = won ? "won" : lost ? "lost" : "draw";
@@ -451,7 +565,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   root.querySelector<HTMLButtonElement>("[data-undo]")?.addEventListener("click", () => {
     if (busy || over || g.history().length < (me === "w" ? 2 : 3)) return;
     view = null; pre = null; helped = true;
-    g.undo(); g.undo(); times.length = g.history().length; turnAt = Date.now(); show(); turnText(); void explain();   // the bot's reply and your move
+    g.undo(); g.undo(); times.length = g.history().length; turnAt = Date.now(); star = null; gradeHTML = ""; show(); turnText(); void explain(); void learnLook();   // the bot's reply and your move
   });
   root.querySelector<HTMLButtonElement>("[data-hint]")?.addEventListener("click", async () => {
     if (busy || over) return;
@@ -485,6 +599,11 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
       if (quiet) { coach(null); show(); } else { said = -1; void explain(); }
     };
   }
-  if (g.turn() !== me) void reply(); else { turnText(); void explain(); }
+  if (learn) {
+    const hideBtn = root.querySelector<HTMLButtonElement>("[data-lphide]")!;
+    hideBtn.onclick = () => { starsOn = !starsOn; hideBtn.textContent = t(starsOn ? "lpHide" : "lpShow"); if (!starsOn) coach(gradeHTML || null, "happy", "", true); show(); };
+    meter(50);
+  }
+  if (g.turn() !== me) void reply(); else { turnText(); void explain(); void learnLook(); }
   return teardown;
 }

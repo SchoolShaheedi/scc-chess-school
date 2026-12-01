@@ -1458,3 +1458,32 @@ input, select, textarea { font-size: max(16px, 1em); }
 .boxkey i.cross { color: #E2463A; font-weight: 700; } .boxkey i.own { background: #D5D3C0; border: 2px solid #2F6B4F; }
 [data-look="young"] .whybox { font-size: 17px; }
 html.wide .mateshub .botlist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Learn & play (DECISIONS #139, trials in 02_Design/trials/live-meter-trials.png + learn-tab-trials.png):
+   the win-chance meter above the board, the gold star arrow with a faint piece, the grade in the coach's bubble,
+   and the Try again card over the board after a Mistake or Blunder. */
+:root { --star-arrow: #F0C048; }
+.ghostpc { position: absolute; inset: 0; display: grid; place-items: center; opacity: .42; pointer-events: none; }
+.ghostpc > * { width: 100%; height: 100%; }
+.lmeter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--swc-ivory, #F4EAD6); min-height: 22px; }
+.lmeter .hbar { flex: 1; height: 12px; border-radius: 8px; background: #2A1D13; overflow: hidden; border: 1px solid #5A4029; }
+.lmeter .hbar i { display: block; height: 100%; background: #F4EAD6; transition: width .4s; }
+.lmeter span { white-space: nowrap; }
+.gcoach .bubble .starline { color: inherit; font-weight: 700; }
+.gcoach .bubble .tag { color: #fff; border-radius: 6px; padding: 1px 7px; font-size: .9em; font-weight: 800; }
+.tag.book { background: var(--l-book); }
+.lpause { position: absolute; left: 6%; right: 6%; bottom: 6%; z-index: 6; background: rgba(20,20,20,.95); color: #F4EAD6;
+  border: 1px solid var(--swc-gold, #F0C048); border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.lpause[hidden] { display: none; }
+.lpause p { margin: 6px 0; } .lpause .hint { color: var(--swc-gold, #F0C048); font-weight: 700; }
+.lpause .tag { color: #fff; border-radius: 6px; padding: 1px 7px; font-weight: 800; }
+.lpause .two { display: flex; gap: 8px; margin-top: 8px; } .lpause .two .btn { flex: 1; }
+.lpgroup { font-size: 13px; margin: 12px 0 6px; color: var(--muted); font-weight: 700; }
+.lpops { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.lpop { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 11px; color: var(--ink); font: inherit; cursor: pointer; min-height: 48px; }
+.lpop b { display: block; font-size: 14px; } .lpop small { color: var(--muted); font-size: 12px; }
+.lpop[aria-pressed="true"] { border: 2px solid var(--gold); background: var(--surface-2); }
+.lplevels button small { display: block; font-weight: 400; font-size: 11px; opacity: .8; }
+.lpgo { position: sticky; bottom: calc(74px + var(--sab)); background: var(--bg); padding: 10px 0 14px; margin-bottom: -10px; }
+@media (min-width: 900px) { .lpgo { bottom: 0; } }
+.tabbar .tab { min-width: 58px; }

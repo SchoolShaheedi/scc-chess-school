@@ -1,12 +1,12 @@
-// The bottom tab bar (DECISIONS #76): Learn · Puzzles · Play · Me, on the four top-level screens only.
+// The bottom tab bar (DECISIONS #76): Learn · Learn & play (#139) · Puzzles · Play · Me, on the four top-level screens only.
 // Lessons, tests and games are full-screen with their own back button, so a child can't leave one by accident.
 import { t } from "./i18n";
 import { icon, type IconName } from "./icons";
 import { store, today } from "./store";
 
-export type Tab = "learn" | "puzzles" | "play" | "me";
-const TABS: [Tab, IconName, "tabLearn" | "tabPuzzles" | "tabPlay" | "tabMe", string][] = [
-  ["learn", "home", "tabLearn", "#/"], ["puzzles", "puzzle", "tabPuzzles", "#/puzzles"], ["play", "swords", "tabPlay", "#/play"], ["me", "user", "tabMe", "#/me"],
+export type Tab = "learn" | "learnplay" | "puzzles" | "play" | "me";
+const TABS: [Tab, IconName, "tabLearn" | "tabLearnPlay" | "tabPuzzles" | "tabPlay" | "tabMe", string][] = [
+  ["learn", "home", "tabLearn", "#/"], ["learnplay", "star", "tabLearnPlay", "#/learnplay"], ["puzzles", "puzzle", "tabPuzzles", "#/puzzles"], ["play", "swords", "tabPlay", "#/play"], ["me", "user", "tabMe", "#/me"],
 ];
 
 export function tabbar(on: Tab): string {

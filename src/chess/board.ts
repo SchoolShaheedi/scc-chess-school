@@ -7,6 +7,7 @@ import { store } from "../store";
 import { icon } from "../icons";
 import type { Badge, EndBadges } from "../play/gameover";
 import { pieceHTML } from "./pieces";
+import type { PieceCode } from "./types";
 import { ALL_SQUARES, FILES, type Placement, type Square, fileOf, isLight, rankOf } from "./types";
 
 export interface Marks {
@@ -20,6 +21,8 @@ export interface Marks {
   decor?: Partial<Record<Square, string>>;
   /** The openings course boxes (DECISIONS #127): where to go, also good, yours in danger; the piece to move glows. */
   best?: Square[]; good?: Square[]; watch?: Square[]; glow?: Square[];
+  /** Learn & play (DECISIONS #139): a star move as a gold arrow, with the moving piece drawn faint where it would land. */
+  starMove?: [Square, Square]; ghost?: { sq: Square; piece: PieceCode };
 }
 
 export interface Interaction {
@@ -155,7 +158,7 @@ export class Board {
         : "";
       const label = `${s}${p ? ", " + pieceName(p) : ""}${s === this.selected ? ", " + t("srPicked") : ""}${dots.has(s) ? ", " + t("srCanGo") : ""}`;
       const badge = this.end && p?.[1] === "K" ? this.end[p[0] as "w" | "b"] : undefined;
-      return `<div class="${cls}" data-sq="${s}" role="button" tabindex="${s === this.cursor ? 0 : -1}" aria-label="${label}${box ? ", " + t(`box_${box}` as "box_best") : ""}">${boxEl}${star}${name}${m.decor?.[s] ?? ""}${p ? pieceHTML(p) : ""}${co}${badge ? badgeHTML(badge) : ""}</div>`;
+      return `<div class="${cls}" data-sq="${s}" role="button" tabindex="${s === this.cursor ? 0 : -1}" aria-label="${label}${box ? ", " + t(`box_${box}` as "box_best") : ""}">${boxEl}${star}${name}${m.decor?.[s] ?? ""}${p ? pieceHTML(p) : m.ghost?.sq === s ? `<span class="ghostpc" aria-hidden="true">${pieceHTML(m.ghost.piece)}</span>` : ""}${co}${badge ? badgeHTML(badge) : ""}</div>`;
     }).join("");
     this.drawArrows();
     if (this.selected !== this.told) { this.told = this.selected; this.io.onSelect?.(this.selected); }
@@ -173,9 +176,10 @@ export class Board {
       return `<line x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * k}" y2="${y1 + (y2 - y1) * k}" stroke="${colour}" stroke-width="0.17" stroke-linecap="round" marker-end="url(#${head})" opacity=".85"/>`;
     };
     const marker = (id: string, colour: string) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${colour}"/></marker>`;
-    this.overlay.innerHTML = `<defs>${marker("ah", "var(--arrow)")}${marker("uh", "var(--user-arrow)")}${marker("th", "var(--threat)")}</defs>`
+    this.overlay.innerHTML = `<defs>${marker("ah", "var(--arrow)")}${marker("uh", "var(--user-arrow)")}${marker("th", "var(--threat)")}${marker("sh", "var(--star-arrow)")}</defs>`
       + (this.marks.threats ?? []).map(([a, b]) => line(a, b, "var(--threat)", "th")).join("")
       + (this.marks.arrows ?? []).map(([a, b]) => line(a, b, "var(--arrow)", "ah")).join("")
+      + (this.marks.starMove ? line(this.marks.starMove[0], this.marks.starMove[1], "var(--star-arrow)", "sh") : "")
       + this.drawn.arrows.map(([a, b]) => line(a, b, "var(--user-arrow)", "uh")).join("");
   }
 

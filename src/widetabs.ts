@@ -96,7 +96,8 @@ export function addTabs(s: HTMLElement): boolean {
     list.remove(); panels.forEach(p => p.remove());
     tabbed.delete(s);
   } });
-  select(0);
+  // Learn & play (DECISIONS #139) opens on the Coach tab: its grades and star moves are the point of the game
+  select(s.matches("[data-learn]") && coachGroup.length ? 1 : 0);
   void paint();
   return true;
 }

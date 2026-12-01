@@ -40,7 +40,9 @@ import { playBank, playDaily, playRush, playSurvival, puzzleHub, playRated, them
 import { reviewGame } from "./review/screen";
 import { dueCount, openingsHub, openingsOpen, trainOpenings } from "./openings/screens";
 import { botById, MINI_RACE, nextOpponent } from "./bots/bots";
-import { botList, playBot } from "./bots/play";
+import { botList, playBot, playLearn } from "./bots/play";
+import { learnPlaySetup } from "./learnplay/screen";
+import { learnOpening, LEVEL_IDS, type Level as LearnLevel } from "./learnplay/learn";
 import { powerSetup } from "./power/screen";
 import { friendSetup } from "./play/friend";
 import { analysisBoard } from "./analysis/screen";
@@ -570,6 +572,11 @@ function route() {
   if (page === "master") { teardown = masterScreen(app, go, arg); return; }   // guess the move in famous games
   if (page === "analysis") { teardown = analysisBoard(app, go); return; }
   if (page === "editor") { teardown = boardEditor(app, go); return; }   // DECISIONS #115
+  if (page === "learnplay") {   // Learn & play (DECISIONS #139): the setup, then #/learnplay/<opening>/<level>
+    const o = arg ? learnOpening(arg) : undefined;
+    if (o && LEVEL_IDS.includes(sub as LearnLevel)) { teardown = playLearn(app, o, sub as LearnLevel, go); return; }
+    return learnPlaySetup(app, go);
+  }
   if (page === "play") {
     const bot = arg ? botById(arg) : undefined;
     if (!bot) return botList(app, go);
