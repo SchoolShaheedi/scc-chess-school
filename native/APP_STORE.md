@@ -30,11 +30,11 @@ is accurate and keeps every feature. (Do not tick "Made for Kids".)
 
 ## Promotional text (170 max, can be changed any time without a new review)
 
-> Learn chess from the first move to tournament play: 93 lessons, 37 checkmates, 8 bots, a 34-opening course, puzzles and live kirtan from Sri Darbar Sahib. Free, no ads.
+> Learn chess from the first move to tournament play: 93 lessons, 37 checkmates, Learn & play, a 34-opening course, puzzles and live kirtan from Sri Darbar Sahib.
 
 ## Description (4,000 max)
 
-Cleaned 2026-11-11 to match the Play listing after Google's Metadata-policy rejections (no free / no-ads / strength / quantity claims). **The 1.2.0 submission still carries the older text**; use this version from the next App Store version on.
+Cleaned 2026-11-11 to match the Play listing after Google's Metadata-policy rejections (no free / no-ads / strength / quantity claims). Used from 1.3.0 (2026-12-02), with the Learn & play line added.
 
 > SWC Chess School teaches chess from the very first move to tournament play, in Panjabi and English, for every age.
 > A parent's account keeps each learner's progress on every device, and the lessons,
@@ -42,6 +42,7 @@ Cleaned 2026-11-11 to match the Play listing after Google's Metadata-policy reje
 >
 > • 93 lessons in 10 levels, from how the pieces move to tactics, endgames, openings and strategy
 > • An openings course of 34 openings, each taught in five steps: learn it, practise it, watch a model win, play the whole game to mate, then review
+> • Learn & play: pick an opening and a level, then play with suggested moves, a win-chance meter, a grade for every move and Try again after a mistake
 > • Learn all the checkmates: 37 named mates, from the back-rank mate to famous traps, each one shown, built up move by move, played with help, then practised on real puzzles
 > • Three looks for three ages: big and friendly for 5–9, the full course for 10–15, clean and compact for adults
 > • A friendly coach explains every idea, and the superheroes of each level (Himmat, Seva, Ekta and more) cheer you on
@@ -69,8 +70,9 @@ English description instead:
 
 ## What's New in this version (4,000 max)
 
-> What's new: eight bots up to about 2300, a 34-opening course with model wins, live kirtan from Sri Darbar Sahib,
-> Calculate, master games, the endgame ladder and an analysis board. 93 lessons in Panjabi and English.
+> New: Learn & play. Pick an opening and a level, then play with a coach beside you: suggested moves, a win-chance meter, a grade for every move, and Try again after a mistake. Also: the computer's move is easier to see, you choose your promoted piece right on the board, and Learn & play games can have a clock.
+
+(1.3.0, 2026-12-02. The 1.2.0 text mentioned "about 2300": no strength claims from now on.)
 
 (For the very first iPhone release, Apple shows no "What's New"; paste it anyway if the box is there.)
 

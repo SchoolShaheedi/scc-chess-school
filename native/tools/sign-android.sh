@@ -5,7 +5,8 @@ J="/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin"
 IN="$(dirname $0)/../android/app/build/outputs/bundle/release/app-release.aab"
 KEY="${1:-$HOME/Documents/Keys/sikhi-calendar-upload.jks}"   # a path may be given (the Terminal panel cannot read Documents)
 OUT_DIR="$HOME/Desktop/SWC-Chess-Upload"; mkdir -p "$OUT_DIR"
-OUT="$OUT_DIR/swc-chess-1.2.0.aab"
+VER=$(grep -m1 versionName "$(dirname $0)/../android/app/build.gradle" | cut -d'"' -f2)   # the name follows build.gradle
+OUT="$OUT_DIR/swc-chess-$VER.aab"
 echo "Upload key: $KEY"
 while true; do
   read -rs "STOREPASS?Key file password: "; echo
