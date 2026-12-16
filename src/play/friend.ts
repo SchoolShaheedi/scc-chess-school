@@ -6,6 +6,7 @@ import { Board } from "../chess/board";
 import { placementFromFen } from "../chess/types";
 import { confetti } from "../celebrate";
 import { num, t } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { checkSquare, refusal } from "../lesson/exercises";
 import { captured, flagOutcome, movesFor, promotion } from "./gamekit";
@@ -49,15 +50,15 @@ export function friendSetup(root: HTMLElement, go: Go): () => void {
 function friendGame(root: HTMLElement, go: Go, startClock: Clock | null, turnBoard: boolean): () => void {
   const g = new Chess();
   let clock = startClock, over = false, timer = 0, alive = true;
-  root.innerHTML = `<div class="screen">
+  root.innerHTML = `<div class="screen cardscreen">
     <div class="lessonbar"><button class="iconbtn" data-back aria-label="${t("back")}">${icon("chevronLeft")}</button><h1 class="grow">${t("friendTitle")}</h1></div>
     <div class="clockbar top" data-clock-top></div>
     <div class="frame"><div class="boardwrap" data-board></div><div class="overcard" data-card hidden></div></div>
     <div class="clockbar" data-clock-bottom></div>
-    <div class="status" data-state aria-live="polite"></div>
+    ${cardHTML({ cls: "gcard", body: `<div class="status" data-state aria-live="polite"></div>` })}
     <div class="movelist" data-moves></div>
     <div class="extra" data-extra></div>
-    <div class="actions friendacts">
+    <div class="actions friendacts pin">
       <button class="btn ghost" data-undo>${icon("again")} ${t("takeback")}</button>
       <button class="btn ghost" data-draw>${t("drawAgree")}</button>
       <button class="btn ghost" data-resign>${t("resign")}</button></div></div>`;

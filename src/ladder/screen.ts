@@ -7,6 +7,7 @@ import { coachHTML, type Mood } from "../coach";
 import { RUNGS, rungIndex, type Rung } from "../content/ladder";
 import { icon } from "../icons";
 import { num, t, tx } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { runExercise } from "../lesson/exercises";
 import { finalStars, forLook } from "../lesson/help";
 import { sound } from "../sound";
@@ -61,11 +62,11 @@ export function playRung(root: HTMLElement, rung: Rung, go: Go): () => void {
     const look = store.get().look;
     if (phase.k === "learn") {
       const at = phase.i, s = rung.learn[at], last = at === rung.learn.length - 1;
-      root.innerHTML = `<div class="screen">${head(t("stepLearn"))}
-        <p class="slidetext">${tx(s.text)}</p>
-        <div class="frame"><div class="boardwrap" data-board></div></div>
+      root.innerHTML = `<div class="screen cardscreen">${head(t("stepLearn"))}
         <div class="progressdots">${rung.learn.map((_, i) => `<i class="${i < at ? "done" : i === at ? "on" : ""}"></i>`).join("")}</div>
-        <div class="actions">${at > 0 ? `<button class="btn ghost" data-prev>${t("back")}</button>` : ""}
+        <div class="frame"><div class="boardwrap" data-board></div></div>
+        ${cardHTML({ title: t("stepLearn"), body: `<p class="slidetext">${tx(s.text)}</p>` })}
+        <div class="actions pin">${at > 0 ? `<button class="btn ghost" data-prev>${t("back")}</button>` : ""}
           <button class="btn" data-next>${last ? `${t("egPlay")} ${icon("arrowRight")}` : t("next")}</button></div></div>`;
       const d = s.board ?? {};
       board = new Board(root.querySelector("[data-board]")!, { coords: d.coords ?? false, flip: d.flip });
@@ -74,12 +75,11 @@ export function playRung(root: HTMLElement, rung: Rung, go: Go): () => void {
       root.querySelector<HTMLButtonElement>("[data-next]")!.onclick = () => { phase = last ? { k: "play" } : { k: "learn", i: at + 1 }; render(); };
     } else if (phase.k === "play") {
       const ex = forLook(rung.ex, look);
-      root.innerHTML = `<div class="screen">${head(rung.claim === "win" ? t("egWin") : t("egHold"))}
-        <div class="coach"><div class="av" data-av>${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div></div>
+      root.innerHTML = `<div class="screen cardscreen">${head(rung.claim === "win" ? t("egWin") : t("egHold"))}
         <div class="frame"><div class="boardwrap" data-board></div></div>
-        <div class="status" data-status></div>
         <div class="extra" data-extra></div>
-        <div class="actions">
+        ${cardHTML({ title: rung.claim === "win" ? t("egWin") : t("egHold"), status: `<div class="status" data-status></div>`, body: `<div class="av" data-av>${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div>` })}
+        <div class="actions pin">
           <button class="btn ghost" data-hint>${icon("hint")} ${t("hint")}</button>
           <button class="btn ghost" data-watch hidden>${icon("play")} ${t("watchMe")}</button>
           <button class="btn" data-continue disabled>${t("continue")}</button>

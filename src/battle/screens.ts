@@ -7,6 +7,7 @@ import { placementFromFen } from "../chess/types";
 import { confetti } from "../celebrate";
 import { family } from "../family";
 import { num, t, type UIKey } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { checkSquare, refusal } from "../lesson/exercises";
 import { avatarHTML } from "../me/family";
@@ -78,9 +79,10 @@ export function battleScreen(root: HTMLElement, id: string, go: Go): () => void 
       board!.set(placementFromFen(game!.fen()), { lastMove: last, check: checkSquare(game!) }, anim ? last : undefined);
     function drawPlay() {
       phase = "play";
-      frame(`${faces()}<div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
-        <div class="frame"><div class="boardwrap" data-board></div></div><div class="extra" data-extra></div>
-        <div class="actions"><button class="btn ghost" data-leave>${t("battleLeave")}</button></div>`);
+      frame(`${faces()}<div class="frame"><div class="boardwrap" data-board></div></div><div class="extra" data-extra></div>
+        ${cardHTML({ body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+        <div class="actions pin"><button class="btn ghost" data-leave>${t("battleLeave")}</button></div>`);
+      root.querySelector(".screen")?.classList.add("cardscreen");
       board = new Board(root.querySelector("[data-board]")!, {});
       root.querySelector<HTMLButtonElement>("[data-leave]")!.onclick = async () => {
         if (await ask(t("battleLeaveConfirm"), { danger: true })) { await leaveBattle(meId, id); apply((await getBattle(id)) ?? b); }

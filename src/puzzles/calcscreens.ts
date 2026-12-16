@@ -6,6 +6,7 @@ import { placementFromFen, type PieceCode, type Square } from "../chess/types";
 import { confetti } from "../celebrate";
 import { getEngine } from "../engine/browser";
 import { num, t } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { sound } from "../sound";
 import { store } from "../store";
@@ -194,10 +195,10 @@ export function playVision(root: HTMLElement, go: Go, kind: VisionKind): () => v
   }
 
   function begin() {
-    root.innerHTML = `<div class="screen">${bar(label(kind), head())}
-      <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
+    root.innerHTML = `<div class="screen cardscreen">${bar(label(kind), head())}
       <div class="frame" data-frame><div class="boardwrap" data-board></div></div>
-      <div class="status" data-status></div><div class="actions" data-actions></div></div>`;
+      ${cardHTML({ title: label(kind), status: `<div class="status" data-status></div>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+      <div class="actions pin" data-actions></div></div>`;
     root.querySelector<HTMLButtonElement>("[data-back]")!.onclick = () => { teardown(); go("#/puzzles/calc"); };
     board = new Board(root.querySelector("[data-board]")!, { coords: kind !== "name" });
     if (timed) timer = window.setInterval(() => {

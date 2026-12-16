@@ -10,6 +10,7 @@ import { BOTS, nextOpponent } from "../bots/bots";
 import { playFrom } from "../bots/play";
 import BOXES from "../content/course-boxes.json";
 import { count, num, t, tx, type UIKey } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { checkSquare, refusal } from "../lesson/exercises";
 import { sound } from "../sound";
@@ -140,13 +141,12 @@ export function runCourse(root: HTMLElement, id: string, stepKey: string, go: Go
   const line = lineOf(o, stepKey), me = o.side, boxesOn = step !== "practise";
   const also = ((BOXES as Record<string, Record<string, Record<string, string[]>>>)[id]?.[boxKey(stepKey)] ?? {}) as Record<string, Square[]>;
   const title = step === "learn" ? t("courseLearn") : step === "practise" ? t("coursePractise") : tx(line.title ?? o.name);
-  root.innerHTML = `<div class="screen">${bar(tx(o.name), `#/openings/o/${id}`)}
-    <p class="status" data-status></p>
-    <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
+  root.innerHTML = `<div class="screen cardscreen">${bar(tx(o.name), `#/openings/o/${id}`)}
     <div class="frame"><div class="boardwrap" data-board></div></div>
     <ul class="boxkey">${boxesOn || step === "practise" ? `<li><i class="best"></i>${t("keyBest")}</li><li><i class="good"></i>${t("keyGood")}</li>
       <li><i class="watch"></i>${t("keyWatch")}</li><li><i class="aim">★</i>${t("keyAim")}</li>` : ""}</ul>
-    <div class="actions"><button class="btn" data-next hidden>${t("continue")}</button>
+    ${cardHTML({ title, status: `<p class="status" data-status></p>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+    <div class="actions pin"><button class="btn" data-next hidden>${t("continue")}</button>
       <button class="btn ghost" data-playfrom hidden>${icon("swords")} ${t("coursePlayFrom")}</button></div>
     <div data-pick></div></div>`;
   wireBack(root, go);

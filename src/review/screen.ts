@@ -8,6 +8,7 @@ import { Board } from "../chess/board";
 import { placementFromFen, type Square } from "../chess/types";
 import { getEngine, stopEngine } from "../engine/browser";
 import { num, t, tx } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import type { Text } from "../lesson/types";
 import { store } from "../store";
@@ -154,12 +155,11 @@ export function reviewGame(root: HTMLElement, go: (h: string) => void): () => vo
 
   function walk(r: Reviewed[], at: number) {
     board?.destroy();
-    root.innerHTML = `<div class="screen">${bar}
+    root.innerHTML = `<div class="screen cardscreen">${bar}
       <div class="frame"><div class="boardwrap" data-board></div></div>
-      <div class="revnote" data-note aria-live="polite"></div>
-      <p class="coachline revwhy" data-whyline aria-live="polite" hidden></p>
+      ${cardHTML({ cls: "revcard", body: `<div class="revnote" data-note aria-live="polite"></div><p class="coachline revwhy" data-whyline aria-live="polite" hidden></p>` })}
       <div class="revmoves" data-moves>${r.map((m, i) => `${i % 2 ? "" : `<i>${num(i / 2 + 1)}.</i>`}<button class="mv ${m.label}" data-i="${i}">${m.san}</button>`).join("")}</div>
-      <div class="actions">
+      <div class="actions pin">
         <button class="btn ghost" data-prev aria-label="${t("back")}">${icon("chevronLeft")}</button>
         <button class="btn ghost" data-better hidden>${t("showBetter")}</button>
         <button class="btn ghost" data-why hidden>${t("showWhy")}</button>
@@ -242,11 +242,11 @@ export function reviewGame(root: HTMLElement, go: (h: string) => void): () => vo
   function retry(r: Reviewed[], at: number) {
     board?.destroy(); board = null;
     const m = r[at];
-    root.innerHTML = `<div class="screen">${bar}
-      <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
+    root.innerHTML = `<div class="screen cardscreen">${bar}
       <div class="frame"><div class="boardwrap" data-board></div></div>
-      <div class="status" data-status></div><div class="extra" data-extra></div>
-      <div class="actions"><button class="btn" data-done disabled>${t("continue")}</button></div></div>`;
+      <div class="extra" data-extra></div>
+      ${cardHTML({ status: `<div class="status" data-status></div>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+      <div class="actions pin"><button class="btn" data-done disabled>${t("continue")}</button></div></div>`;
     root.querySelector<HTMLButtonElement>("[data-back]")!.onclick = () => walk(r, at);
     board = new Board(root.querySelector("[data-board]")!, {});
     const bubble = root.querySelector<HTMLElement>("[data-say]")!, done = root.querySelector<HTMLButtonElement>("[data-done]")!;

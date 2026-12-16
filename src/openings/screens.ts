@@ -4,6 +4,7 @@
 // "line" runner the lessons use: the app plays the other side's book moves, a slip gets an arrow.
 import { Board } from "../chess/board";
 import { num, t, tx } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { runExercise } from "../lesson/exercises";
 import { sound } from "../sound";
@@ -64,12 +65,12 @@ export function trainOpenings(root: HTMLElement, go: Go): () => void {
     teardown();
     if (i >= queue.length) return finish();
     const { key, o, card } = queue[i];
-    root.innerHTML = `<div class="screen">${bar(tx(o.name))}
+    root.innerHTML = `<div class="screen cardscreen">${bar(tx(o.name))}
       <div class="segbar">${queue.map((_, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"></i>`).join("")}</div>
-      <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
       <div class="frame"><div class="boardwrap" data-board></div></div>
-      <div class="status" data-status></div><div class="extra" data-extra></div>
-      <div class="actions"><button class="btn" data-continue disabled>${t("continue")}</button></div></div>`;
+      <div class="extra" data-extra></div>
+      ${cardHTML({ title: tx(o.name), status: `<div class="status" data-status></div>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+      <div class="actions pin"><button class="btn" data-continue disabled>${t("continue")}</button></div></div>`;
     root.querySelector<HTMLButtonElement>("[data-back]")!.onclick = () => go("#/openings/review");
     const bubble = root.querySelector<HTMLElement>("[data-say]")!, btn = root.querySelector<HTMLButtonElement>("[data-continue]")!;
     const say = (text: string, tone: "ok" | "no" | "info" = "info") => {

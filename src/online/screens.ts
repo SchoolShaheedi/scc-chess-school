@@ -8,6 +8,7 @@ import { placementFromFen, type PieceCode } from "../chess/types";
 import { confetti } from "../celebrate";
 import { family } from "../family";
 import { num, t } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { checkSquare, refusal } from "../lesson/exercises";
 import { avatarHTML } from "../me/family";
@@ -250,16 +251,16 @@ export function onlineGame(root: HTMLElement, id: string, go: Go): () => void {
     const magical = first.variant === "magical", viaSimul = !!first.simul_id;
     const line = () => magicalLine(g.seed ?? 0, g.moves, g.changes ?? []);
     const rated = !!first.rated, ratingOf = (x?: { rating: number | null }) => (rated && x?.rating ? ` <small>~${num(x.rating)}</small>` : "");
-    root.innerHTML = `<div class="screen">${bar(t("onlineTitle"))}
+    root.innerHTML = `<div class="screen cardscreen">${bar(t("onlineTitle"))}
       <div class="pbar" data-top></div>
       <div class="frame"><div class="boardwrap ${magical ? "powerwrap" : ""}" data-board>${magical ? `<div class="usebubble" data-use hidden></div>` : ""}</div><div class="overcard" data-card hidden></div></div>
       <div class="pbar" data-bottom></div>
-      <p class="gstate" data-state aria-live="polite"></p>
+      ${cardHTML({ cls: "gcard", body: `<p class="gstate" data-state aria-live="polite"></p>` })}
       <div class="moverow"><button class="iconbtn" data-prev aria-label="${t("movePrev")}">${icon("chevronLeft")}</button>
         <div class="movelist grow" data-moves></div><button class="iconbtn" data-next aria-label="${t("moveNext")}">${icon("chevronRight")}</button></div>
       <div class="reactions" role="group" aria-label="${t("reactLabel")}">${REACTIONS.map(r => `<button class="pill" data-react="${r}">${reactionText(r)}</button>`).join("")}</div>
       <div class="extra" data-extra></div>
-      <div class="actions" data-acts><button class="btn ghost" data-draw>${t("drawAgree")}</button><button class="btn ghost" data-resign>${t("resign")}</button></div></div>`;
+      <div class="actions pin" data-acts><button class="btn ghost" data-draw>${t("drawAgree")}</button><button class="btn ghost" data-resign>${t("resign")}</button></div></div>`;
     board = new Board(root.querySelector("[data-board]")!, { flip: mine === "b", game: true });
     root.querySelector(".lessonbar")!.insertAdjacentHTML("beforeend", gameMenuButton());   // DECISIONS #115
     wireGameMenu(root, board);

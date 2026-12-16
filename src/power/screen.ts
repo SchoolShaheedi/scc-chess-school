@@ -10,6 +10,7 @@ import { placementFromFen } from "../chess/types";
 import { confetti } from "../celebrate";
 import { getEngine } from "../engine/browser";
 import { num, t, tx } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { checkSquare } from "../lesson/exercises";
 import { movesFor, promotion } from "../play/gamekit";
@@ -75,16 +76,16 @@ function powerGame(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) =
   const moves: string[] = [];          // the move list; a change is shown as "Nf5=R✨"
   const sans: string[] = [];           // plain chess history for the bot's opening book (cleared once anyone changes)
   let changedOnce = false;
-  root.innerHTML = `<div class="screen">
+  root.innerHTML = `<div class="screen cardscreen">
     <div class="lessonbar"><button class="iconbtn" data-back aria-label="${t("back")}">${icon("chevronLeft")}</button>
       <h1 class="grow">${t("powerTitle")} · ${tx(bot.name)}</h1></div>
     <div class="pbar"><span class="av">${art(bot, "neutral")}</span><div class="grow"><b>${tx(bot.name)} <small>~${num(bot.rating)}</small></b></div></div>
     <div class="frame"><div class="boardwrap powerwrap" data-board><div class="usebubble" data-use hidden></div></div><div class="overcard" data-card hidden></div></div>
-    <p class="gstate" data-state aria-live="polite"></p>
+    ${cardHTML({ cls: "gcard", body: `<p class="gstate" data-state aria-live="polite"></p>` })}
     <div class="moverow"><button class="iconbtn" data-prev aria-label="${t("movePrev")}">${icon("chevronLeft")}</button>
       <div class="movelist grow" data-moves></div>
       <button class="iconbtn" data-next aria-label="${t("moveNext")}">${icon("chevronRight")}</button></div>
-    <div class="actions" data-acts><button class="btn ghost" data-resign>${t("resign")}</button></div></div>`;
+    <div class="actions pin" data-acts><button class="btn ghost" data-resign>${t("resign")}</button></div></div>`;
   const wrap = root.querySelector<HTMLElement>("[data-board]")!, bubble = root.querySelector<HTMLElement>("[data-use]")!;
   const board = new Board(wrap, { flip: me === "b", game: true });
   root.querySelector(".screen")?.classList.add("gamescreen");   // DECISIONS #110 (look C): games are black and gold

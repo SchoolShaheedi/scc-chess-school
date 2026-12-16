@@ -11,6 +11,7 @@ import { playFrom } from "../bots/play";
 import { getEngine, stopEngine } from "../engine/browser";
 import type { Score } from "../engine/uci";
 import { num, t, tx, type UIKey } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { checkSquare, refusal } from "../lesson/exercises";
 import { movesFor, promotion } from "../play/gamekit";
@@ -42,20 +43,20 @@ export function analysisBoard(root_: HTMLElement, go: Go): () => void {
   pending = null;
   let flip = false, showBest = true, alive = true, ask = 0, askThreat = 0, best: string | null = null;
   let threat: [Square, Square] | null = null, sub: (() => void) | null = null;
-  root_.innerHTML = `<div class="screen">
+  root_.innerHTML = `<div class="screen cardscreen">
     <div class="lessonbar"><button class="iconbtn" data-back aria-label="${t("back")}">${icon("chevronLeft")}</button><h1 class="grow">${t("anaTitle")}</h1>
       <button class="iconbtn" data-flip aria-label="${t("anaFlip")}">${icon("again")}</button></div>
     <div class="evalrow"><div class="evalbar" aria-hidden="true"><i data-evalw></i></div><b data-score>…</b></div>
     <div class="frame"><div class="boardwrap" data-board></div></div>
-    <p class="anabest" data-line aria-live="polite"></p>
+    ${cardHTML({ cls: "gcard", body: `<p class="anabest" data-line aria-live="polite"></p>
     <div class="analines" data-lines role="group" aria-label="${t("anaLines")}" aria-live="polite"></div>
-    <p class="anabest" data-threattxt aria-live="polite"></p>
+    <p class="anabest" data-threattxt aria-live="polite"></p>` })}
     <div class="movelist anamoves" data-moves></div>
     <div class="sidebar" data-sidebar hidden><small>${t("anaSideNow")}</small>
       <button class="btn ghost" data-sideback>${t("anaSideBack")}</button><button class="btn ghost" data-sidedel>${t("anaSideDel")}</button></div>
     <div class="extra" data-extra></div>
     <details class="explorer" open><summary>${icon("book")} ${t("explorerTitle")}</summary><div data-explorer><p class="muted">${t("loading")}</p></div></details>
-    <div class="actions anank">
+    <div class="actions anank pin">
       <button class="btn ghost" data-first aria-label="${t("anaStart")}">${icon("arrowLeft")}${icon("arrowLeft")}</button>
       <button class="btn ghost" data-prev aria-label="${t("back")}">${icon("chevronLeft")}</button>
       <button class="btn ghost" data-next aria-label="${t("next")}">${icon("chevronRight")}</button>

@@ -6,6 +6,7 @@ import type { Placement } from "../chess/types";
 import { confetti } from "../celebrate";
 import { coachHTML } from "../coach";
 import { num, t } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { store } from "../store";
 import { anyMove, capture, capturesFrom, makePuzzle, PATH, rng, type Solo, solved, starsFor } from "./rules";
@@ -47,13 +48,13 @@ export function soloScreen(root: HTMLElement, go: Go): () => void {
     const limit = !young;
     let st = start, done = false, retries = 0, picked: string | null = null;
     const hist: Solo[] = [];
-    root.innerHTML = `<div class="screen solo">${bar(isPath ? t("soloPuzzleN").replace("{n}", num(index + 1)) : t("soloTitle"))}
-      ${young ? `<div class="coach"><div class="av">${coachHTML("young", "happy")}</div><div class="bubble" data-say aria-live="polite"></div></div>`
-        : `<p class="sub" data-say aria-live="polite"></p>`}
+    root.innerHTML = `<div class="screen solo cardscreen">${bar(isPath ? t("soloPuzzleN").replace("{n}", num(index + 1)) : t("soloTitle"))}
       <div class="frame"><div class="boardwrap" data-board></div></div>
+      ${cardHTML({ body: young ? `<div class="av">${coachHTML("young", "happy")}</div><div class="bubble" data-say aria-live="polite"></div>`
+        : `<p class="sub" data-say aria-live="polite"></p>` })}
       ${isPath ? "" : `<div class="seg" role="group" data-size>${SIZES.map((n, i) => `<button data-v="${n}" aria-pressed="${n === size}">${t((["soloEasy", "soloMedium", "soloHard"] as const)[i])} · ${t("soloPieces").replace("{n}", num(n))}</button>`).join("")}</div>`}
       <div class="row2"><button class="btn ghost" data-undo>${icon("again")} ${t("takeback")}</button><button class="btn ghost" data-restart>${t("soloRestart")}</button></div>
-      <div class="actions" data-after></div></div>`;
+      <div class="actions pin" data-after></div></div>`;
     const say = (h: string) => { root.querySelector("[data-say]")!.innerHTML = h; };
     const rules = () => say(young ? t("soloYoung") : t("soloRules"));
     board = new Board(root.querySelector("[data-board]")!, {});

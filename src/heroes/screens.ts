@@ -6,6 +6,7 @@ import { Board } from "../chess/board";
 import { confetti } from "../celebrate";
 import { expand, LEVELS } from "../content/levels";
 import { num, t, tx } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import { icon } from "../icons";
 import { runExercise } from "../lesson/exercises";
 import type { Exercise } from "../lesson/types";
@@ -80,13 +81,13 @@ function challenge(root: HTMLElement, level: number, go: (h: string) => void, ba
       root.querySelector<HTMLButtonElement>("[data-back2]")!.onclick = () => go(back);
       return;
     }
-    root.innerHTML = `<div class="screen">
+    root.innerHTML = `<div class="screen cardscreen">
       <div class="lessonbar"><button class="iconbtn" data-back aria-label="${t("back")}">${icon("chevronLeft")}</button>
         <h1 class="grow">${t("bossR1")} · ${t("bossPuzzle").replace("{i}", num(i + 1))}</h1><img class="heroface sm" src="${heroArt(h.id)}" alt=""></div>
-      <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
       <div class="frame"><div class="boardwrap" data-board></div></div>
-      <div class="status" data-status></div><div class="extra" data-extra></div>
-      <div class="actions"><button class="btn" data-continue disabled>${t("continue")}</button></div></div>`;
+      <div class="extra" data-extra></div>
+      ${cardHTML({ title: t("bossPuzzle").replace("{i}", num(i + 1)), status: `<div class="status" data-status></div>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+      <div class="actions pin"><button class="btn" data-continue disabled>${t("continue")}</button></div></div>`;
     root.querySelector<HTMLButtonElement>("[data-back]")!.onclick = () => go(back);
     const bubble = root.querySelector<HTMLElement>("[data-say]")!, btn = root.querySelector<HTMLButtonElement>("[data-continue]")!;
     board = new Board(root.querySelector("[data-board]")!, {});

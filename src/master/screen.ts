@@ -6,6 +6,7 @@ import { Board } from "../chess/board";
 import { placementFromFen, type Square } from "../chess/types";
 import { getEngine } from "../engine/browser";
 import { num, t, tx, UI } from "../i18n";
+import { cardHTML } from "../ui/ccard";
 import type { Text } from "../lesson/types";
 import { icon } from "../icons";
 import { checkSquare } from "../lesson/exercises";
@@ -71,12 +72,11 @@ export function masterScreen(root: HTMLElement, go: Go, id?: string): () => void
     const line = replay(g), total = g.sans.length, start = firstGuess(g, side), max = maxPoints(g, side);
     const noteAt = (n: number) => NOTES[g.id].find(x => x.n === n);
     const early = NOTES[g.id].filter(x => x.n <= start);
-    root.innerHTML = `<div class="screen master">${bar(gameText(g, "name"))}
+    root.innerHTML = `<div class="screen master cardscreen">${bar(gameText(g, "name"))}
       <p class="mgscore"><span>${t("mgScore")}: <b data-score>${num(0)}</b> / ${num(max)}</span><small>${who(g)}</small></p>
       <div class="frame"><div class="boardwrap" data-board></div></div>
-      <p class="mgsay" data-say aria-live="polite"></p>
-      <div class="mgnote" data-note hidden></div>
-      <div class="actions" data-after></div>
+      ${cardHTML({ body: `<p class="mgsay" data-say aria-live="polite"></p><div class="mgnote" data-note hidden></div>` })}
+      <div class="actions pin" data-after></div>
       <details class="mgbegan"><summary>${t("mgBegan")}</summary>
         <p class="mgmoves">${sansLine(g, start)}</p>${early.map(x => `<p>${gameText(g, x.k)}</p>`).join("")}</details></div>`;
     const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
