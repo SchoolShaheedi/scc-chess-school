@@ -46,16 +46,20 @@ describe("endgames data", () => {
 });
 
 describe("endgames progress", () => {
-  it("see + watch + play = learnt; it joins the review once; it is saved and merged like the checkmates", () => {
-    const id = ENDGAMES[0].id;
+  it("idea (x5) + yourself + test = passed; passing opens the next one only; review joins once; saved and merged", () => {
+    const id = ENDGAMES[0].id, next = ENDGAMES[1].id, after = ENDGAMES[2].id;
     store.set({ endgames: undefined });
     expect(P.learnt(id)).toBe(false);
-    P.markDone(id, "see"); P.markDone(id, "watch"); P.markDone(id, "play"); P.markDone(id, "play");
-    expect(P.doneKeys(id)).toEqual(["see", "watch", "play"]);
+    expect(P.isOpen(id)).toBe(true); expect(P.isOpen(next)).toBe(false);
+    for (let i = 1; i <= 5; i++) P.markDone(id, `i${i}`);
+    expect(P.ideaCount(id)).toBe(5);
+    P.markDone(id, "idea"); P.markDone(id, "yourself"); P.markDone(id, "test"); P.markDone(id, "test");
+    expect(P.doneKeys(id).filter(k => !k.startsWith("i") || k === "idea")).toEqual(["idea", "yourself", "test"]);
+    expect(P.isOpen(next)).toBe(true); expect(P.isOpen(after)).toBe(false);
     expect(P.learnt(id)).toBe(true);
     P.joinReview(id); P.joinReview(id);
     expect(P.myCards().length).toBe(1);
-    expect(savable(store.get()).endgames?.done[id]).toEqual(["see", "watch", "play"]);
+    expect(savable(store.get()).endgames?.done[id]).toContain("test");
     const a = { ...emptySaved(), endgames: { done: { x: ["see"] }, cards: {} } };
     const b = { ...emptySaved(), endgames: { done: { x: ["play"], y: ["see"] }, cards: {} } };
     const m = merge(a, b).endgames!;
@@ -68,4 +72,23 @@ proof("endgame proofs (Stockfish)", () => {
   const only = process.env.EG_GROUP, onlyId = process.env.EG_ID;
   for (const e of ENDGAMES.filter(x => (!only || x.group === only) && (!onlyId || x.id === onlyId)))
     it(`${e.group}/${e.id}: ${e.claim} ${e.ex.fen}`, async () => { await proveRung(e); }, 600000);
+});
+
+import { positionsOf, ideaPositions, testPosition } from "../src/endgames/variants";
+import { mapFen, SYMS } from "../src/chess/symmetry";
+import EXTRA from "../src/content/endgame-variants.json";
+describe("Play the idea positions (#149)", () => {
+  it("every endgame has five guided positions, all legal, each a mirror image or a proved extra; the test is not the original", () => {
+    for (const e of ENDGAMES) {
+      const ps = positionsOf(e), five = ideaPositions(e);
+      expect(five.length).toBe(5);
+      expect(ps[0]).toBe(e.ex.fen);
+      for (const f of ps) {
+        expect(() => new Chess(f), `${e.id} ${f}`).not.toThrow();
+        const sym = SYMS.some(s => mapFen(e.ex.fen, s) === f), extra = ((EXTRA as Record<string, string[]>)[e.id] ?? []).includes(f);
+        expect(sym || extra, `${e.id}: ${f} is neither a mirror nor a proved extra`).toBe(true);
+      }
+      if (ps.length > 1) expect(testPosition(e, () => 0)).not.toBe(e.ex.fen);
+    }
+  });
 });

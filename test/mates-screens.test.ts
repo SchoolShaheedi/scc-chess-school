@@ -35,6 +35,8 @@ beforeEach(() => {
   root = document.getElementById("app")!;
   (globalThis as unknown as { matchMedia: unknown }).matchMedia = () => ({ matches: true });
   store.set({ lang: "en", look: "junior", mates: undefined, xp: 0 });
+  // these tests open mates out of order: switch the one-at-a-time locks off (#149); the lock tests switch them back on
+  localStorage.setItem("scc-unlock-all", "1");
 });
 
 describe("the list", () => {
@@ -44,7 +46,7 @@ describe("the list", () => {
     expect(root.querySelectorAll("h2.sec").length).toBe(7);
     expect(root.textContent).toContain(`0 of ${MATES.length} learnt`);
     expect(root.querySelector(".mrow .thumb.mini .k")).toBeTruthy();
-    expect(root.querySelectorAll(".mrow")[0].querySelectorAll(".mbars i").length).toBe(3);
+    expect(root.querySelectorAll(".mrow")[0].querySelectorAll(".mbars i").length).toBe(3);   // idea, yourself, test (#149)
     expect(root.querySelector("[data-review]")).toBeNull();   // nothing to review yet
   });
   it("counts a mate as learnt once see, watch, help and every practice stage are done, and ticks it", () => {
@@ -56,7 +58,7 @@ describe("the list", () => {
     matesHub(root, () => {});
     expect(root.textContent).toContain(`1 of ${MATES.length} learnt`);
     expect(root.querySelector(".mrow.learnt .mtick")).toBeTruthy();
-    expect(root.querySelectorAll(".mbars i.on").length).toBe(P.stagesOf(id).length);
+    expect(root.querySelectorAll(".mbars i.on").length).toBe(3);   // learnt the old way counts as passed
   });
   it("opens a mate on a tap", () => {
     const goes: string[] = [];
@@ -72,27 +74,18 @@ describe("the list", () => {
 });
 
 describe("a mate's page", () => {
-  it("has the picture, the computed why, and five steps", () => {
+  it("has the picture, the computed why, and the user's steps: play the idea, play it yourself, test, review (#149)", () => {
     const stop = matesPage(root, "arabian", () => {});
     expect(root.querySelector(".board")).toBeTruthy();
     expect(root.querySelector(".whybox")!.textContent).toContain("gives check");
-    expect(root.querySelectorAll(".lslist .li").length).toBe(5);
-    expect(root.querySelector(".li.current")!.textContent).toContain("See it");
-    expect(root.querySelector('[data-step="practise"]')!.textContent).toMatch(/\d \+ \d/);
+    expect([...root.querySelectorAll(".lslist .li")].map(e => e.getAttribute("data-step") ?? "review")).toEqual(["idea", "yourself", "test", "review"]);
+    expect(root.querySelector(".li.current")!.textContent).toContain("Play the idea");
+    expect(root.querySelector('[data-step="test"]')!.textContent).toMatch(/\d \+ \d/);
     stop();
   });
-  it("a basic mate the lessons teach links there; one with no positions says so", () => {
-    const goes: string[] = [];
-    let stop = matesPage(root, "queenmate", h => goes.push(h));
-    root.querySelector<HTMLButtonElement>('[data-step="practise"]')!.click();
-    expect(goes).toEqual(["#/lesson/3.3"]);
-    stop();
-    stop = matesPage(root, "bishopknight", h => goes.push(h));
-    root.querySelector<HTMLButtonElement>('[data-step="practise"]')!.click();
-    expect(goes[1]).toBe("#/ladder/bishop-knight");
-    stop();
-    stop = matesPage(root, "twobishops", h => goes.push(h));
-    expect(root.querySelector('[aria-disabled="true"]')!.textContent).toContain("No practice positions");
+  it("a mate with no puzzles is tested on a mirror image of its line", () => {
+    const stop = matesPage(root, "twobishops", () => {});
+    expect(root.querySelector('[data-step="test"]')!.textContent).toContain("A new position, no hints");
     stop();
   });
   it("an unknown mate goes back to the list", () => {
@@ -225,4 +218,44 @@ describe("the review", () => {
     matesHub(root, () => {});
     expect(root.querySelector("[data-review]")!.textContent).toContain("1 to review");
   });
+});
+
+describe("one at a time (#149)", () => {
+  it("only the first mate is open; passing it (idea x5, yourself, test) opens the next; the old way counts too", () => {
+    localStorage.removeItem("scc-unlock-all");
+    const [a, b, c] = P.ORDER();
+    expect(P.isOpen(a.id)).toBe(true); expect(P.isOpen(b.id)).toBe(false);
+    matesHub(root, () => {});
+    expect(root.querySelectorAll(".mrow.locked").length).toBe(MATES.length - 1);
+    const goes: string[] = [];
+    matesPage(root, b.id, h => goes.push(h));
+    expect(goes).toEqual(["#/mates"]);   // a locked mate goes back to the list
+    P.markDone(a.id, "idea"); P.markDone(a.id, "yourself");
+    if (P.stagesOf(a.id).length) for (const n of P.stagesOf(a.id)) P.markDone(a.id, `p${n}`); else P.markDone(a.id, "test");
+    expect(P.learnt(a.id)).toBe(true);
+    expect(P.isOpen(b.id)).toBe(true); expect(P.isOpen(c.id)).toBe(false);
+  });
+});
+
+describe("Play the idea (#149)", () => {
+  it("plays five different guided positions; each done ticks one, the fifth ticks the step", async () => {
+    const m = mateById("backrank")!;
+    runMate(root, m.id, "idea", () => {});
+    const fens = new Set<string>();
+    for (let k = 0; k < 5; k++) {
+      expect(await until(() => root.querySelector("[data-board]") && /Your move/.test(say()), 15000), `position ${k + 1} opens`).toBe(true);
+      expect(root.textContent).toContain(`Position ${k + 1} of 5`);
+      // play the boxed move until the line ends
+      for (let n = 0; n < 12 && !root.querySelector("[data-next]"); n++) {
+        const best = root.querySelector(".sq .box.best")?.parentElement?.getAttribute("data-sq"), from = root.querySelector(".sq.glow")?.getAttribute("data-sq");
+        if (best && from) move(root, from + best);
+        await wait(900);
+      }
+      fens.add([...root.querySelectorAll(".sq")].map(e => e.innerHTML.length).join());
+      expect(root.querySelector("[data-next]"), `position ${k + 1} finished`).toBeTruthy();
+      expect(P.ideaCount(m.id)).toBe(k + 1);
+      root.querySelector<HTMLButtonElement>("[data-next]")!.click();
+    }
+    expect(P.newStepDone(m.id, "idea")).toBe(true);
+  }, 120000);
 });

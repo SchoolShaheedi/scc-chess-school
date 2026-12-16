@@ -18,6 +18,7 @@ import { store, today } from "../store";
 import { mateFacts } from "./facts";
 import { learnerOf, plies } from "./line";
 import { draw } from "./practice";
+import { mapFen, mapUci, SYMS } from "../chess/symmetry";
 import * as P from "./progress";
 import { whyMarks, whyText } from "./why";
 
@@ -32,7 +33,7 @@ const bar = (title: string, back: string) =>
 const wireBack = (root: HTMLElement, go: Go) => root.querySelectorAll<HTMLButtonElement>("[data-back]").forEach(b => b.onclick = () => go(b.dataset.to!));
 
 /** The side the learner plays, so their pieces are at the bottom. */
-const sideOf = (m: Mate) => learnerOf(m.line.fen, m.line.moves);
+const sideOf = (m: Pick<Mate, "line">) => learnerOf(m.line.fen, m.line.moves);
 
 /** A small picture of a mate: the final position, the mated king marked, the learner's side at the bottom. */
 function mini(m: Mate): string {
@@ -56,7 +57,10 @@ export function matesHub(root: HTMLElement, go: Go) {
   const n = P.learntCount(), total = MATES.length, due = P.dueCount(), cards = P.myCards().length;
   const row = (m: Mate) => {
     const learnt = P.learnt(m.id), have = P.stagesOf(m.id);
-    const bars = [1, 2, 3].map(k => `<i class="${!have.includes(k) ? "none" : P.stageDone(m.id, k) ? "on" : ""}" title="${t(inKey(k))}"></i>`).join("");
+    if (!P.isOpen(m.id)) return `<button class="botcard mrow locked" data-locked aria-disabled="true" title="${t("egLockedRow")}">${mini(m)}
+      <span class="grow"><b>${tx(m.name)}</b><small>${icon("lock")} ${t("egLockedRow")}</small></span></button>`;
+    void have;
+    const bars = P.NEW_STEPS.map(k => `<i class="${P.newStepDone(m.id, k) || P.learnt(m.id) ? "on" : ""}"></i>`).join("");
     return `<button class="botcard mrow ${learnt ? "learnt" : ""}" data-m="${m.id}">${mini(m)}
       <span class="grow"><b>${tx(m.name)}${learnt ? ` <span class="mtick" aria-label="${t("matesLearntTick")}">${icon("check")}</span>` : ""}</b><small>${tx(m.about)}</small>
         <span class="mbars" role="img" aria-label="${t("matesBarsLabel")}">${bars}</span></span>${icon("arrowRight", "go")}</button>`;
@@ -70,42 +74,38 @@ export function matesHub(root: HTMLElement, go: Go) {
   </div>`;
   wireBack(root, go);
   root.querySelectorAll<HTMLButtonElement>("[data-m]").forEach(b => b.onclick = () => go(`#/mates/${b.dataset.m}`));
+  root.querySelectorAll<HTMLButtonElement>("[data-locked]").forEach(b => b.onclick = () => void b.animate([{ transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "none" }], 250));
   root.querySelector<HTMLButtonElement>("[data-review]")?.addEventListener("click", () => go("#/mates/review"));
 }
 
 // ---------- one mate ----------
 export function matesPage(root: HTMLElement, id: string, go: Go): () => void {
   const m = mateById(id);
-  if (!m) { go("#/mates"); return () => {}; }
+  if (!m || !P.isOpen(id)) { go("#/mates"); return () => {}; }
+  // the user's order (DECISIONS #149): play the idea five times, play it yourself, the test, then the review
+  const done = (s: P.NewStep) => P.newStepDone(id, s) || P.learnt(id);
+  const first = P.NEW_STEPS.find(s => !done(s));
   const have = P.stagesOf(id), sizes = [1, 2, 3].map(k => (have.includes(k) ? num(P.stageSize(id, k)) : "–")).join(" + ");
-  const done = (s: P.MateStep) => P.stepDone(id, s);
-  const first = (["see", "watch", "help", "practise"] as const).find(s => !done(s));
-  const sub = (s: string) => ({ see: t("matesSeeSub"), watch: fill(t("matesWatchSub"), { n: num(plies(m).filter(p => p.mine).length) }), help: t("matesHelpSub"), practise: have.length ? fill(t("matesPractiseSub"), { n: sizes }) : t("matesPractiseNone") } as Record<string, string>)[s];
-  const step = (s: "see" | "watch" | "help" | "practise", n: number, title: string) => {
-    const link = s === "practise" && !have.length && m.link;
-    const dead = s === "practise" && !have.length && !m.link;
-    const label = link ? (m.link!.kind === "ladder" ? t("matesLinkLadder") : fill(t("matesLinkLesson"), { l: num(m.link!.to) })) : sub(s);
-    return `<button class="li ${done(s) ? "done" : s === first ? "current" : ""}" ${dead ? 'aria-disabled="true"' : `data-step="${s}"`}><span class="ring"><span>${done(s) ? icon("check") : num(n)}</span></span>
-      <span class="grow"><b>${title}</b><small>${label}</small></span>${link ? icon("arrowRight") : dead ? "" : icon("play")}</button>`;
-  };
+  const step = (s: P.NewStep, n: number, title: string, sub: string) =>
+    `<button class="li ${done(s) ? "done" : s === first ? "current" : ""}" data-step="${s}"><span class="ring"><span>${done(s) ? icon("check") : num(n)}</span></span>
+      <span class="grow"><b>${title}</b><small>${sub}</small></span>${icon("play")}</button>`;
+  const inReview = P.stepDone(id, "review");
   root.innerHTML = `<div class="screen matespage">${bar(tx(m.name), "#/mates")}
     <p class="muted">${tx(m.about)}${m.also ? ` <small>${fill(t("matesAlsoCalled"), { n: tx(m.also) })}</small>` : ""}</p>
     <div class="frame"><div class="boardwrap" data-board></div></div>
     <div class="whybox"><b>${t("matesWhy")}</b> ${tx(whyText(m.final, young()))}</div>
     <div class="lslist">
-      ${step("see", 1, t("matesSee"))}${step("watch", 2, t("matesWatch"))}${step("help", 3, t("matesHelp"))}${step("practise", 4, t("matesPractise"))}
-      <button class="li ${done("review") ? "done" : ""}" data-review><span class="ring"><span>${done("review") ? icon("check") : num(5)}</span></span>
-        <span class="grow"><b>${t("matesReview")}</b><small>${done("review") ? t("matesReviewIn") : t("matesReviewSub")}</small></span>${icon("arrowRight")}</button>
+      ${step("idea", 1, t("egIdea"), fill(t("matesIdeaSub"), { n: num(P.ideaCount(id)), m: num(P.IDEA_N) }))}
+      ${step("yourself", 2, t("matesYourself"), t("matesYourselfSub"))}
+      ${step("test", 3, t("egTest"), have.length ? fill(t("matesTestSub"), { n: sizes }) : t("matesTestLine"))}
+      <button class="li ${inReview ? "done" : ""}" data-review><span class="ring"><span>${inReview ? icon("check") : num(4)}</span></span>
+        <span class="grow"><b>${t("matesReview")}</b><small>${inReview ? t("matesReviewIn") : t("matesReviewSub")}</small></span>${icon("arrowRight")}</button>
     </div></div>`;
   wireBack(root, go);
   const board = new Board(root.querySelector("[data-board]")!, {});
   board.setFlip(sideOf(m) === "b");
   whyBoard(board, m.final);
-  root.querySelectorAll<HTMLButtonElement>("[data-step]").forEach(b => b.onclick = () => {
-    const s = b.dataset.step!;
-    if (s === "practise" && !have.length && m.link) return go(m.link.kind === "ladder" ? `#/ladder/${m.link.to}` : `#/lesson/${m.link.to}`);
-    go(`#/mates/${id}/${s}`);
-  });
+  root.querySelectorAll<HTMLButtonElement>("[data-step]").forEach(b => b.onclick = () => go(`#/mates/${id}/${b.dataset.step}`));
   root.querySelector<HTMLButtonElement>("[data-review]")!.onclick = () => go("#/mates/review");
   return () => { board.setFlip(false); board.destroy(); };
 }
@@ -113,7 +113,10 @@ export function matesPage(root: HTMLElement, id: string, go: Go): () => void {
 // ---------- a step ----------
 export function runMate(root: HTMLElement, id: string, step: string, go: Go): () => void {
   const m = mateById(id);
-  if (!m) { go("#/mates"); return () => {}; }
+  if (!m || !P.isOpen(id)) { go("#/mates"); return () => {}; }
+  if (step === "idea") return ideaStep(root, m, go);
+  if (step === "yourself") return yourselfStep(root, m, go);
+  if (step === "test") return P.stagesOf(id).length ? practiseStep(root, m, go) : lineTestStep(root, m, go);
   if (step === "see") return seeStep(root, m, go);
   if (step === "watch") return watchStep(root, m, go);
   if (step === "help") return helpStep(root, m, go);
@@ -196,7 +199,7 @@ interface Env { board: Board; say(html: string, tone?: "ok" | "no" | "info"): vo
 
 /** The learner plays their side of the build-up; the app plays the other side. Guided: the green box and the glowing piece
  *  show the move, and a slip explains it. Any move that gives checkmate counts on the last move, as in the puzzles. */
-function runLine(env: Env, m: Mate, guided: boolean, done: (mistakes: number) => void): () => void {
+function runLine(env: Env, m: Pick<Mate, "line">, guided: boolean, done: (mistakes: number) => void, strict = false): () => void {
   const ps = plies(m), N = ps.length, me = sideOf(m), game = new Chess(m.line.fen);
   let i = 0, mistakes = 0, busy = true, alive = true, last: [Square, Square] | undefined, carry = "";
   const draw = (anim = false) => {
@@ -240,7 +243,7 @@ function runLine(env: Env, m: Mate, guided: boolean, done: (mistakes: number) =>
       }
       mistakes++; env.board.shake(to); sound.wrong();
       env.say(`${t("courseWrongBox")}${guided && want.note ? `<br>${tx(want.note)}` : ""}`, "no");
-      if (!guided) { /* a review gives no box, but a slip shows the move after the second miss */ if (mistakes >= 2) { busy = false; env.board.mark({ best: [want.to as Square], glow: [want.from as Square] }); } }
+      if (!guided && !strict) { /* a review gives no box, but a slip shows the move after the second miss (the test never does, #149) */ if (mistakes >= 2) { busy = false; env.board.mark({ best: [want.to as Square], glow: [want.from as Square] }); } }
     },
   });
   draw(); progress();
@@ -315,6 +318,72 @@ function practiseStep(root: HTMLElement, m: Mate, go: Go): () => void {
   void startStage();
   return () => { alive = false; teardown(); };
 }
+
+// ---------- the user's order (DECISIONS #149) ----------
+/** Play the idea: five guided positions (green box + glowing piece on every move of yours): real puzzles of this mate
+ *  from the bank, then the build-up line's mirror images and shorter starts, so each of the five is a different position. */
+async function ideaLines(m: Mate): Promise<Pick<Mate, "line">[]> {
+  const out: Pick<Mate, "line">[] = [], seen = new Set<string>();
+  const add = (fen: string | null, moves: string[]) => { if (!fen || seen.has(fen) || out.length >= P.IDEA_N) return; seen.add(fen); out.push({ line: { fen, moves, source: { kind: "built" } } }); };
+  for (const st of [2, 3, 1]) { try { for (const p of await draw(m.id, st, 3)) add(p.fen, p.moves); } catch { /* offline before the chunk: use the line */ } }
+  for (const s of SYMS) { const f = mapFen(m.line.fen, s); if (f) add(f, m.line.moves.map(u => mapUci(u, s))); }
+  // shorter starts: the line from the learner's second move on (and its mirror images)
+  const ps = plies(m), k = ps.findIndex((p, i) => p.mine && i > 0);
+  if (k > 0) for (const s of SYMS) { const f = mapFen(ps[k].before, s); if (f) add(f, m.line.moves.slice(k).map(u => mapUci(u, s))); }
+  while (out.length < P.IDEA_N) out.push(out[out.length % Math.max(1, out.length)] ?? { line: m.line });
+  return out;
+}
+
+function ideaStep(root: HTMLElement, m: Mate, go: Go): () => void {
+  let at = Math.min(P.ideaCount(m.id), P.IDEA_N - 1), alive = true, stop: (() => void) | null = null, ui: ReturnType<typeof frame> | null = null, lines: Pick<Mate, "line">[] = [];
+  const teardown = () => { stop?.(); stop = null; ui?.destroy(); ui = null; };
+  const render = () => {
+    teardown();
+    ui = frame(root, m, go);
+    const u = ui;
+    root.querySelector("[data-status]")!.insertAdjacentHTML("beforebegin", `<div class="progressdots">${Array.from({ length: P.IDEA_N }, (_, i) => `<i class="${i < at ? "done" : i === at ? "on" : ""}"></i>`).join("")}</div>
+      <p class="status"><b>${fill(t("egIdeaOf"), { n: num(at + 1), m: num(P.IDEA_N) })}</b></p>`);
+    stop = runLine(u, lines[at], true, () => {
+      P.markDone(m.id, `i${at + 1}`);
+      const last = at >= P.IDEA_N - 1;
+      if (last) P.markDone(m.id, "idea");
+      u.say(last ? t("egIdeaDone") : fill(t("egIdeaOne"), { n: num(at + 1), m: num(P.IDEA_N) }), "ok");
+      u.actions.innerHTML = `<button class="btn" data-next>${last ? `${t("matesYourself")} ${icon("arrowRight")}` : t("egIdeaNext")}</button>`;
+      u.actions.querySelector<HTMLButtonElement>("[data-next]")!.onclick = () => { if (last) go(nextTo(m, "yourself")); else { at++; render(); } };
+    });
+  };
+  root.innerHTML = `<div class="screen">${bar(tx(m.name), `#/mates/${m.id}`)}<p class="note" style="text-align:center">…</p></div>`;
+  void ideaLines(m).then(l => { if (!alive) return; lines = l; render(); });
+  return () => { alive = false; teardown(); };
+}
+
+/** Play it yourself: the build-up line with no box; after two misses the move is shown. */
+function yourselfStep(root: HTMLElement, m: Mate, go: Go): () => void {
+  const ui = frame(root, m, go);
+  const stop = runLine(ui, m, false, () => {
+    P.markDone(m.id, "yourself"); P.joinReview(m.id);
+    ui.actions.innerHTML = `<button class="btn" data-next>${t("egTest")} ${icon("arrowRight")}</button>`;
+    ui.actions.querySelector<HTMLButtonElement>("[data-next]")!.onclick = () => go(nextTo(m, "test"));
+  });
+  return () => { stop(); ui.destroy(); };
+}
+
+/** The test for a mate with no puzzles: a mirror image of the line, with no help at all. */
+function lineTestStep(root: HTMLElement, m: Mate, go: Go): () => void {
+  const ui = frame(root, m, go);
+  const syms = SYMS.slice(1).filter(s => mapFen(m.line.fen, s));
+  const s = syms.length ? syms[Math.floor(Math.random() * syms.length)] : "id";
+  const line = { line: { fen: mapFen(m.line.fen, s)!, moves: m.line.moves.map(u => mapUci(u, s)), source: m.line.source } };
+  ui.status(`<b>${t("egTestNote")}</b>`);
+  const stop = runLine(ui, line, false, () => {
+    P.markDone(m.id, "test");
+    ui.say(`${t("egPassed")}${nextMate(m) ? `<br>${fill(t("egUnlocked"), { n: tx(nextMate(m)!.name) })}` : ""}`, "ok");
+    ui.actions.innerHTML = `<button class="btn" data-next>${t("continue")}</button>`;
+    ui.actions.querySelector<HTMLButtonElement>("[data-next]")!.onclick = () => go("#/mates");
+  }, true);
+  return () => { stop(); ui.destroy(); };
+}
+const nextMate = (m: Mate) => { const l = P.ORDER(), i = l.findIndex(x => x.id === m.id); return l[i + 1]; };
 
 // ---------- the review ----------
 export function trainMates(root: HTMLElement, go: Go): () => void {

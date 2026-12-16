@@ -1,0 +1,104 @@
+{
+ "queen-mate": [
+  "8/8/8/4k3/8/8/8/2Q2K2 w - - 0 1"
+ ],
+ "rook-mate": [
+  "8/8/8/4k3/8/8/8/3R1K2 w - - 0 1"
+ ],
+ "two-rooks-mate": [
+  "8/8/3k4/8/8/7R/K1R5/8 w - - 0 1"
+ ],
+ "two-bishops-mate": [
+  "8/8/8/2k5/8/8/8/1B1KB3 w - - 0 1"
+ ],
+ "bishop-knight": [],
+ "rule-of-the-square": [],
+ "pawn-race": [],
+ "opposition": [
+  "8/8/8/2k5/8/3K4/3P4/8 w - - 0 1"
+ ],
+ "key-squares": [
+  "8/6k1/8/4K3/5P2/8/8/8 w - - 0 1"
+ ],
+ "king-pawn-win": [
+  "5k2/8/5K2/5P2/8/8/8/8 w - - 0 1"
+ ],
+ "king-pawn-draw": [
+  "8/6k1/8/5P2/4K3/8/8/8 b - - 0 1"
+ ],
+ "rook-pawn-draw": [
+  "8/4k3/8/1P6/2K5/8/8/8 b - - 0 1"
+ ],
+ "distant-opposition": [
+  "5k2/8/8/8/8/4PK2/8/8 w - - 0 1"
+ ],
+ "outside-passed-pawn": [],
+ "pawn-breakthrough": [
+  "7k/1pp5/1p6/P1P5/8/8/8/7K w - - 0 1"
+ ],
+ "reti": [],
+ "rook-cut-off": [
+  "7k/8/P7/1K6/8/r7/6R1/8 w - - 0 1"
+ ],
+ "lucena": [
+  "2k1K3/4P3/8/8/8/8/5r2/3R4 w - - 0 1"
+ ],
+ "philidor": [
+  "4k3/8/r3P3/3K4/8/8/8/7R b - - 0 1"
+ ],
+ "vancura": [],
+ "rook-short-side": [
+  "k7/8/1PK5/8/8/8/6r1/3R4 b - - 0 1"
+ ],
+ "rook-behind-pawn": [],
+ "rook-v-pawn-close": [
+  "8/8/8/8/7K/3p4/2k5/7R b - - 0 1"
+ ],
+ "rook-v-pawn-far": [
+  "8/2K5/7k/8/8/4R3/7p/8 w - - 0 1"
+ ],
+ "rook-seventh": [],
+ "rook-v-bishop": [
+  "6k1/5b2/8/8/8/8/1K6/3R4 b - - 0 1"
+ ],
+ "queen-centre": [
+  "8/8/8/8/8/1K3Q2/4p3/4k3 w - - 0 1"
+ ],
+ "queen-knight": [
+  "8/8/8/8/1Q6/7K/2p5/2k5 w - - 0 1"
+ ],
+ "queen-bishop-pawn": [
+  "8/8/8/8/6Q1/7K/2kp4/8 b - - 0 1"
+ ],
+ "queen-rook-pawn": [
+  "8/8/8/8/6Q1/7K/1pk5/8 b - - 0 1"
+ ],
+ "queen-rook": [
+  "8/8/2k5/2r5/8/3K4/Q7/8 w - - 0 1"
+ ],
+ "wrong-bishop": [],
+ "bishop-vs-pawns": [
+  "5K2/8/5p2/8/7B/2p5/8/3k4 w - - 0 1"
+ ],
+ "knight-vs-rook-pawn": [
+  "8/8/8/2K5/8/8/1p6/2N1k3 w - - 0 1"
+ ],
+ "opposite-bishops": [
+  "2b5/2k3B1/8/K2P4/4P3/8/8/8 b - - 0 1"
+ ],
+ "good-vs-bad-bishop": [],
+ "knight-vs-bishop": [],
+ "two-knights": [
+  "k1K5/8/4N3/1N6/8/8/7p/8 w - - 0 1"
+ ],
+ "stalemate-trick": [],
+ "insufficient-material": [
+  "5k2/5B2/8/4Kr2/8/8/8/8 w - - 0 1"
+ ],
+ "perpetual-check": [
+  "1q3k2/8/8/6K1/8/3R4/3R4/8 b - - 0 1"
+ ],
+ "fortress": [
+  "8/2k5/br3ppp/8/8/8/8/Q3K3 b - - 0 1"
+ ]
+}
