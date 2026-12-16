@@ -5,13 +5,13 @@ import { Chess, type Square as CjSquare } from "chess.js";
 import { Board } from "../chess/board";
 import { placementFromFen, type Square } from "../chess/types";
 import { confetti } from "../celebrate";
-import { getEngine } from "../engine/browser";
+import { getEngine, stopEngine } from "../engine/browser";
 import type { Uci } from "../engine/uci";
 import { movesN, num, t, tx } from "../i18n";
 import { icon } from "../icons";
 import { checkSquare, refusal } from "../lesson/exercises";
 import { captured, flagOutcome, movesFor, positionAt, premoveTargets, premovesOn, promotion } from "../play/gamekit";
-import { type Clock, flagged, fmt, newClock, press, remaining } from "../play/clock";
+import { type Clock, flagged, fmt, newClock, press, remaining, undoTurn } from "../play/clock";
 import { saveGame } from "../play/history";
 import { OFFLINE_APP } from "../native";
 import { shareButton, wireShare } from "../play/share";
@@ -348,7 +348,11 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const m = g.move({ from: legal[0].from, to: legal[0].to, promotion: pr }); tick(); show(true);
     if (learn) {
       if (checkEnd()) return;
-      if (await judge(m, sansBefore, fenBefore)) await reply();
+      // #147: the computer's clock waits while your move is graded or the Try again card is up
+      if (clock) clock = { ...clock, since: null };
+      const go = await judge(m, sansBefore, fenBefore);
+      if (clock && !over) clock = { ...clock, since: Date.now() };
+      if (go && !over) await reply();
       return;
     }
     if (!g.isGameOver()) {
@@ -364,6 +368,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   // ---- Learn & play (DECISIONS #139) ----
   let star: { from: Square; to: Square; piece: PieceCode } | null = null, star2: [Square, Square] | null = null, starsOn = true, retrying = false;
   let badge: { sq: Square; label: LearnLabel } | null = null;
+  let pauseDone: (() => void) | null = null;
   /** Your turn's look: the best move and its score, and how far ahead of the second best it is (win points, #141). */
   let prevLook: Promise<(Analysis & { ply: number; fen: string; gap: number; second?: { move: string; score: Score } }) | null> = Promise.resolve(null), gradeHTML = "";
   /** The strip at the top (#141): the grade of your move in its colour. */
@@ -389,14 +394,16 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     star = null; star2 = null;
     prevLook = (async () => {
       try {
-        const c = await getEngine().candidates(fen, { n: 2, depth: 12 });
+        const c = await getEngine().candidates(fen, { n: 2, depth: 12, movetime: 5000 });
         if (!c.length) return null;
         const gap = c[1] ? myWin(c[0].score, me, me) - myWin(c[1].score, me, me) : 0;   // a forced move is never "great"
         return { best: c[0].move, score: c[0].score, pv: [c[0].move], ply, fen, gap, second: c[1] };
       } catch { return null; }
     })();
     const a = await prevLook;
-    if (!alive || over || g.history().length !== ply || !a) return;
+    // #147: stale if the position changed, not just the move count (a take-back then a different move has the same count)
+    if (!a) retrying = false;
+    if (!alive || over || g.fen() !== fen || !a) return;
     meter(myWin(a.score, me, me));
     if (retrying) { retrying = false; return; }   // after "Try again" the hint is in the coach's words, not an arrow
     // DECISIONS #142: two suggestions every turn, the player chooses. Gold = the first (the opening's move while in its
@@ -443,10 +450,10 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   /** After your move: grade it. Returns true to let the computer answer, false while the Try again card is up. */
   async function judge(m: { san: string; from: string; to: string; promotion?: string }, sansBefore: string[], fenBefore: string): Promise<boolean> {
     const prev = await prevLook;
-    if (!learn || !prev || prev.ply !== sansBefore.length || !alive || over) { gradeHTML = ""; return alive && !over; }
+    if (!learn || !prev || prev.ply !== sansBefore.length || prev.fen !== fenBefore || !alive || over) { gradeHTML = ""; return alive && !over; }
     coach(t("coachLooking"), "think");
     let a: Analysis;
-    try { a = await getEngine().analyse(g.fen(), { depth: 12 }); } catch { gradeHTML = ""; coach(null); return alive && !over; }
+    try { a = await getEngine().analyse(g.fen(), { depth: 12, movetime: 5000 }); } catch { gradeHTML = ""; coach(null); return alive && !over; }
     if (!alive || over) return false;
     const before = myWin(prev.score, me, me), after = myWin(a.score, them, me);
     const uci = m.from + m.to + (m.promotion ?? "");
@@ -483,12 +490,16 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     card.hidden = false;
     return new Promise<boolean>(done => {
       card.querySelector<HTMLButtonElement>("[data-lptry]")!.onclick = () => {
+        if (over || !alive) return;
         card.hidden = true; g.undo(); times.length = g.history().length; turnAt = Date.now();
+        pre = null; view = null;   // #147: a premove queued for the old position must not fire in the new one
+        if (clock) { clock = undoTurn(clock, Date.now()); clock = { ...clock, left: { ...clock.left, [me]: Math.max(0, clock.left[me] - clock.inc) }, since: Date.now() }; }
         gradeHTML = ""; retrying = true; busy = false; badge = null; strip(null); show(); turnText();
         coach(hint ? `<span class="starline">${esc(hint)}</span>` : null, "think", "", true);
         void learnLook(); done(false);
       };
       card.querySelector<HTMLButtonElement>("[data-lpkeep]")!.onclick = () => { card.hidden = true; done(alive && !over); };
+      pauseDone = () => { card.hidden = true; done(false); };   // the game ended or was left while the card was up
     });
   }
 
@@ -524,6 +535,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const vw = variant === "none" ? null : variantWinner(g, variant, vstate().checks);
     if (!resigned && !flag && !g.isGameOver() && !raceWon && !raceLost && !vw) return false;
     over = true; clearInterval(timer);
+    pauseDone?.(); pauseDone = null;   // #147: the Try again card never outlives the game
     // out of time loses, unless the other side has only its king: it could never mate, so it is a draw
     const flagDraw = !!flag && flagOutcome(g, flag) === "draw";
     const won = !resigned && !flagDraw && (vw === me || (!vw && g.isCheckmate() && g.turn() !== me) || (!g.isCheckmate() && raceWon) || flag === them);
@@ -637,7 +649,8 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     if (f) { checkEnd(false, f); bars(); } else bars();
   }, 100);
 
-  function teardown() { alive = false; over = true; clearInterval(timer); board.destroy(); }
+  // #147: leaving stops any search still running, so the next game does not queue behind it
+  function teardown() { alive = false; over = true; clearInterval(timer); pauseDone?.(); stopEngine(); board.destroy(); }
   show();
   if (!startFen) coach(t("gcStart"));
   else coach(null);

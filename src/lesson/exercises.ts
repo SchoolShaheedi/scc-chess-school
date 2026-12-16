@@ -283,6 +283,7 @@ function runPlay(ex: PlayExercise, c: Ctx): Cleanup {
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { mistakes++; c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); help(); return; }
       const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : "";
+      if (!alive) return;   // #147: the exercise was left while the promotion choice was open
       const uci = from + to + promo;
       const v = judge(game.fen(), uci, ex.goal);
       if (v.ok) {
@@ -346,6 +347,7 @@ function runMateVs(ex: MateVsExercise, c: Ctx): Cleanup {
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); return; }
       const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : undefined;
+      if (!alive) return;   // #147: the exercise was left while the promotion choice was open
       game.move({ from, to, promotion: promo }); moves++; show([from, to], true); counter();
       if (game.isCheckmate()) { done = true; c.say(t("checkmate"), "ok"); c.done(mistakes); return; }
       if (game.isStalemate()) return fail("mateStalemate");
@@ -402,6 +404,7 @@ function runEngineVs(ex: EngineVsExercise, c: Ctx): Cleanup {
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); return; }
       const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : undefined;
+      if (!alive) return;   // #147: the exercise was left while the promotion choice was open
       const mv = game.move({ from, to, promotion: promo }); moves++; show([from, to], true); counter();
       busy = true; c.status(t("engineThinking"));
       // judge the move first: has it already met the goal, or thrown the result away?
@@ -474,6 +477,7 @@ function runBotGame(ex: BotGameExercise, c: Ctx): Cleanup {
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); return; }
       const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : undefined;
+      if (!alive) return;   // #147: the exercise was left while the promotion choice was open
       const mv = game.move({ from, to, promotion: promo }); show([from, to], true);
       if (await settle(miniGameResult(game, me, ex.goal, mv))) return;
       busy = true; c.status(t("engineThinking"));
@@ -554,6 +558,7 @@ function runEngineBest(ex: EngineBestExercise, c: Ctx): Cleanup {
       const legal = game.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { c.board.shake(to); c.say(refusal(game.fen(), from, to), "no"); return; }
       const promo = legal[0].promotion ? await pickPromotion(c, me, legal[0].to as Square) : undefined;
+      if (!alive) return;   // #147: the exercise was left while the promotion choice was open
       busy = true; c.status(t("engineThinking"));
       const trial = new Chess(ex.fen); trial.move({ from, to, promotion: promo });
       c.board.set(placementFromFen(trial.fen()), { lastMove: [from, to] }, [from, to]);

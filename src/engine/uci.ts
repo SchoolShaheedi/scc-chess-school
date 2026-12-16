@@ -61,7 +61,8 @@ export class Uci {
   analyse(fen: string, opts: { depth?: number; movetime?: number; skill?: number; multipv?: number } = {}): Promise<Analysis> {
     return this.run(async () => {
       let score: Score = {}, pv: string[] = [];
-      const go = opts.movetime ? `go movetime ${opts.movetime}` : `go depth ${opts.depth ?? 12}`;
+      // both bounds may be given: the search ends at whichever comes first (#147: a slow phone must never hit the 30 s cut-off)
+      const go = opts.movetime && opts.depth ? `go depth ${opts.depth} movetime ${opts.movetime}` : opts.movetime ? `go movetime ${opts.movetime}` : `go depth ${opts.depth ?? 12}`;
       const line = await this.raw([
         `setoption name Skill Level value ${opts.skill ?? 20}`, "setoption name MultiPV value 1",
         "ucinewgame", `position fen ${fen}`, go,
@@ -76,12 +77,12 @@ export class Uci {
   }
 
   /** The engine's top `n` moves at `depth`, best first (MultiPV). The bots choose among these (src/bots/bots.ts). */
-  candidates(fen: string, opts: { n: number; depth: number; skill?: number }): Promise<Candidate[]> {
+  candidates(fen: string, opts: { n: number; depth: number; skill?: number; movetime?: number }): Promise<Candidate[]> {
     return this.run(async () => {
       const lines = new Map<number, Candidate>();
       await this.raw([
         `setoption name Skill Level value ${opts.skill ?? 20}`, `setoption name MultiPV value ${opts.n}`,
-        "ucinewgame", `position fen ${fen}`, `go depth ${opts.depth}`,
+        "ucinewgame", `position fen ${fen}`, `go depth ${opts.depth}${opts.movetime ? ` movetime ${opts.movetime}` : ""}`,
       ], l => l.startsWith("bestmove"), l => {
         if (!l.startsWith("info") || !l.includes(" pv ")) return;
         const k = +(/ multipv (\d+)/.exec(l)?.[1] ?? 1);

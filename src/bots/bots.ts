@@ -108,6 +108,9 @@ function replaysFrom(history: string[], fen: string): boolean {
 }
 
 /** The bot's move in this position (UCI, e.g. "e2e4"). `history` (SAN) lets it play from the opening book. */
+/** The most a bot thinks on one move, in ms (#147): well inside the engine's 30 s cut-off. */
+export const BOT_MOVETIME = 8000;
+
 export async function botMove(engine: Uci, fen: string, legal: string[], bot: Bot, rand: () => number = Math.random, history: string[] = []): Promise<string> {
   // a careless bot can still blunder in the opening; otherwise it plays book moves like a person would
   // (the book is for the standard start: a game from another position, such as an odds game, never matches it)
@@ -115,7 +118,8 @@ export async function botMove(engine: Uci, fen: string, legal: string[], bot: Bo
     const san = bookMove(history, rand);
     if (san && replaysFrom(history, fen)) { try { const m = new Chess(fen).move(san); return m.from + m.to + (m.promotion ?? ""); } catch { /* history and fen disagree: use the engine */ } }
   }
-  const cands = await engine.candidates(fen, { n: bot.spread, depth: bot.depth });
+  // a time cap as well as the depth (#147): on a slow phone a deep bot stops at its best-so-far instead of timing out
+  const cands = await engine.candidates(fen, { n: bot.spread, depth: bot.depth, movetime: BOT_MOVETIME });
   return chooseMove(cands, legal, bot, rand, styleBonus(fen, bot.style));
 }
 

@@ -16,7 +16,7 @@ export function splitScreen(s: HTMLElement): "board" | "home" | null {
     // the board column: the board, and the player bars, eval bar or Learn & play meter right above and below it
     const i = kids.indexOf(frame);
     let a = i, b = i;
-    while (a > 0 && kids[a - 1].matches(".pbar, .evalrow, .lmeter")) a--;   // .lmeter: Learn & play's meter (#139)
+    while (a > 0 && kids[a - 1].matches(".pbar, .evalrow, .lmeter, .lpstrip")) a--;   // .lmeter: Learn & play's meter (#139)
     while (b < kids.length - 1 && kids[b + 1].matches(".pbar")) b++;
     left = kids.slice(a, b + 1);
   } else if (s.classList.contains("club")) {

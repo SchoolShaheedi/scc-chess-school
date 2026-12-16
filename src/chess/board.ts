@@ -92,6 +92,7 @@ export class Board {
     window.removeEventListener("pointerup", this.upHandler);
     window.removeEventListener("pointercancel", this.cancelHandler);
     this.drag?.ghost.remove(); this.drag = null;
+    this.cancelChoice();
     this.clearPending();
     this.el.remove();
   }
@@ -99,7 +100,7 @@ export class Board {
   setFlip(flip: boolean) { this.flip = flip; this.render(); }
   /** Draw again after a setting changed (the ⋯ menu in a game). */
   refresh() { this.render(); }
-  interact(io: Interaction) { this.io = io; this.selected = null; this.render(); }
+  interact(io: Interaction) { this.cancelChoice(); this.io = io; this.selected = null; this.render(); }   // a new exercise closes an open promotion choice (#147)
   position() { return this.pos; }
 
   set(pos: Placement, marks: Marks = {}, animate?: [Square, Square]) {
@@ -229,7 +230,7 @@ export class Board {
   /** Promotion (DECISIONS #145, like chess.com): the choice opens ON the board, as a column of pieces starting on the
    *  promotion square and running towards the middle. Resolves with the index picked. */
   choose(sq: Square, codes: PieceCode[], label: string): Promise<number> {
-    this.el.querySelector(".promopick")?.remove();
+    this.cancelChoice();
     const [x, y] = this.xy(sq);   // centre of the square in 0..8 board units, as drawn (flip included)
     const down = y < 4, col = Math.floor(x), row = Math.floor(y);
     const wrap = document.createElement("div");
@@ -239,10 +240,17 @@ export class Board {
       `<button type="button" data-pc="${codes.indexOf(c)}" aria-label="${pieceName(c)}">${pieceHTML(c)}</button>`).join("")}</div>`;
     this.el.appendChild(wrap);
     wrap.querySelector<HTMLButtonElement>(`[data-pc="0"]`)?.focus();
-    return new Promise(resolve => wrap.querySelectorAll<HTMLButtonElement>("[data-pc]").forEach(b => b.onclick = e => {
-      e.stopPropagation(); wrap.remove(); resolve(+b.dataset.pc!);
-    }));
+    return new Promise(resolve => {
+      // #147: a picker left open when the board is redrawn or destroyed settles as the first choice (a queen), so no
+      // awaiting code hangs for ever; callers check their own `alive` after the await
+      this.choiceOpen = () => { wrap.remove(); resolve(0); };
+      wrap.querySelectorAll<HTMLButtonElement>("[data-pc]").forEach(b => b.onclick = e => {
+        e.stopPropagation(); this.choiceOpen = null; wrap.remove(); resolve(+b.dataset.pc!);
+      });
+    });
   }
+  private choiceOpen: (() => void) | null = null;
+  private cancelChoice() { const c = this.choiceOpen; this.choiceOpen = null; c?.(); }
 
   private showConfirm(from: Square, to: Square) {
     this.bar?.remove();

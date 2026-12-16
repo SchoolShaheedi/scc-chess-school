@@ -37,3 +37,17 @@ describe("promotion on the board", () => {
     b.destroy();
   });
 });
+
+describe("promotion choice clean-up (#147)", () => {
+  it("settles as a queen when the board is destroyed or a new exercise starts while it is open", async () => {
+    const host = document.createElement("div"); document.body.appendChild(host);
+    const b = new Board(host);
+    const p = b.choose("e8", ["wQ", "wR", "wB", "wN"], "Promote to");
+    b.interact({});
+    expect(await p).toBe(0);
+    expect(host.querySelector(".promopick")).toBeNull();
+    const p2 = b.choose("e8", ["wQ", "wR", "wB", "wN"], "Promote to");
+    b.destroy();
+    expect(await p2).toBe(0);
+  });
+});
