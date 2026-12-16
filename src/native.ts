@@ -39,13 +39,13 @@ export function nativeBackButton() {
   });
 }
 
-/** The clock and battery icons: light on the dark look and on games (always dark), dark on the light look. Called
+/** The clock and battery icons: light on the dark look, dark on the light look (games follow the look since #151). Called
  *  after every screen change, once the new screen is drawn. */
 export function nativeBars() {
   const bars = (bridge() as unknown as { Plugins: { SystemBars?: { setStyle(o: { style: string }): Promise<void> } } } | undefined)?.Plugins.SystemBars;
   if (!bars) return;
   setTimeout(() => {
-    const dark = document.documentElement.dataset.theme !== "light" || !!document.querySelector(".gamescreen");
+    const dark = document.documentElement.dataset.theme !== "light";
     void bars.setStyle({ style: dark ? "DARK" : "LIGHT" }).catch(() => {});
   }, 0);
 }

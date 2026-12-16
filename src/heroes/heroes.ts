@@ -2,7 +2,7 @@
 // their level (on its first lesson) and returns at its key lesson; at the end of the level the hero is the BOSS:
 // three rounds (a challenge on the level's idea, Magical Chess against the hero, then a real game), and winning all
 // three makes the hero yours, as your picture on your own screens. Comic style (the user's pick, #104).
-import { BOTS, type Bot } from "../bots/bots";
+import { BOTS, type Bot, epicFace } from "../bots/bots";
 import { LEVELS } from "../content/levels";
 import type { Text } from "../lesson/types";
 import { type State, store, unlockAll } from "../store";
@@ -71,5 +71,6 @@ export function winRound(level: number, round: 1 | 2 | 3): boolean {
 }
 
 /** The animals' hero versions (#109): an animal hero is yours once you have beaten that bot in a normal game. */
-export const animalHeroArt = (botId: string, mood: "neutral" | "win" | "lose" | "action" = "neutral") => `art/herobots/${botId}-${mood}.webp`;
+// Clean Champion (#151): the collectible animal heroes now show the Sikh-warrior face crops (public/art/epic); art/herobots stays for the in-game moods
+export const animalHeroArt = (botId: string, _mood: "neutral" | "win" | "lose" | "action" = "neutral") => epicFace(botId);
 export const animalHeroEarned = (botId: string, s: Readonly<State> = store.get()) => unlockAll() || (s.stats.botWins[botId] ?? 0) > 0;

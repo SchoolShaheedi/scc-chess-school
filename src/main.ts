@@ -10,7 +10,8 @@ import "@fontsource/mukta-mahee/600.css";
 import "@fontsource/mukta-mahee/700.css";
 import "./fonts.css";
 import "./styles.css";
-import "./theme-dark.css";   // DECISIONS #111: dark by default; Settings can switch to light
+import "./theme-dark.css";   // DECISIONS #111: dark; Settings can switch (the default became light with Clean Champion, #151)
+import "./clean.css";        // DECISIONS #151: Clean Champion, the light look; last, so it wins
 import { registerSW } from "virtual:pwa-register";
 import { premovesOn } from "./play/gamekit";
 import { ladderScreen, onlineGame, onlineLobby } from "./online/screens";
@@ -24,13 +25,11 @@ import { PIECE_SETS, pieceHTML } from "./chess/pieces";
 import { coachHTML } from "./coach";
 import { findLesson, LEVELS } from "./content/levels";
 import type { Lesson, Level } from "./lesson/types";
-import { placementFromFen } from "./chess/types";
 import { icon } from "./icons";
-const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 import { num, t, tx } from "./i18n";
 import { playLesson } from "./lesson/player";
 import { bossRound, bossScreen, heroIntro } from "./heroes/screens";
-import { bossOpen, hasHero, heroArt, heroLessons, heroOf } from "./heroes/heroes";
+import { bossBot, bossOpen, hasHero, heroArt, heroLessons, heroOf } from "./heroes/heroes";
 import { playTest } from "./lesson/testplayer";
 import { playPlacement } from "./lesson/placement";
 import { calcHub, playCalc, playVision } from "./puzzles/calcscreens";
@@ -39,7 +38,7 @@ import type { VisionKind } from "./puzzles/vision";
 import { playBank, playDaily, playRush, playSurvival, puzzleHub, playRated, themesScreen } from "./puzzles/screens";
 import { reviewGame } from "./review/screen";
 import { dueCount, openingsHub, openingsOpen, trainOpenings } from "./openings/screens";
-import { botById, MINI_RACE, nextOpponent } from "./bots/bots";
+import { botById, epicFace, epicHero, MINI_RACE, nextOpponent } from "./bots/bots";
 import { botList, playBot, playLearn } from "./bots/play";
 import { learnPlaySetup } from "./learnplay/screen";
 import { LEARN_CLOCKS, type LearnClock, learnOpening, LEVEL_IDS, type Level as LearnLevel } from "./learnplay/learn";
@@ -100,11 +99,11 @@ function applyTheme() {
   document.documentElement.lang = s.lang;
   document.documentElement.dataset.look = s.look;
   document.documentElement.dataset.board = s.boardTheme ?? "walnut";
-  // DECISIONS #111: dark (SWC black and gold) unless the learner chose light in Settings
-  const mode = s.themeMode ?? "dark";
+  // DECISIONS #111 made dark the default; Clean Champion (#151) makes light the default. A learner who chose either keeps it.
+  const mode = s.themeMode ?? "light";
   document.documentElement.dataset.theme = mode;
   document.title = t("appName");
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "dark" ? "#141414" : "#FFFFFF");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "dark" ? "#141414" : "#F7F6F2");
   if (NATIVE) nativeBars();   // the Android status-bar icons follow the look (DECISIONS #121)
 }
 
@@ -226,18 +225,6 @@ function onboarding(step = 0) {
 // ---------- home: Walnut Club (DECISIONS #67) ----------
 let homeLevel = 0;   // the level whose lessons are listed; 0 = the learner's current level
 
-/** A small static board for the Continue card: the lesson's first diagram, else its Try position. */
-function thumb(fen: string): string {
-  const b = placementFromFen(fen);
-  let out = "";
-  for (let r = 8; r >= 1; r--) for (let f = 0; f < 8; f++) {
-    const sq = "abcdefgh"[f] + r, p = b[sq];
-    out += `<div class="${(f + r) % 2 ? "l" : "d"}">${p ? pieceHTML(p) : ""}</div>`;
-  }
-  return `<div class="thumb">${out}</div>`;
-}
-const lessonFen = (l: Lesson) => l.learn.find(x => x.board?.fen)?.board?.fen ?? ("fen" in l.try ? (l.try as { fen: string }).fen : START_FEN);
-
 /** The level the learner is on: the level of their next lesson (after a placement, at least the placed level). */
 function learnerLevel(): number {
   const s = store.get(), all = LEVELS.flatMap(l => l.lessons);
@@ -254,28 +241,31 @@ const setShowAll = (on: boolean) => { try { sessionStorage.setItem(ALL_KEY, on ?
 
 function nextCard(l: Lesson, s: ReturnType<typeof store.get>): string {
   const lv = LEVELS[l.level - 1], minutes = 2 + Math.round((l.learn.length + l.practise.length) * 0.7);
+  const started = !!s.lessons[LEVELS[0].lessons[0].id];
+  // the hero on the right is the warrior of the level's boss (the bot nearest that strength), bleeding off the card
   return `<button class="nextcard" data-go="${l.id}">
-    <span class="nexttop">${s.look !== "adult" ? `<span class="nextcoach">${coachHTML(s.look, "cheer")}</span>` : thumb(lessonFen(l))}
-      <span class="grow"><small>${s.lessons[LEVELS[0].lessons[0].id] ? t("continue") : t("start")} · ${t("level")} ${num(l.level)}</small>
+    <img class="nexthero" src="${epicHero(bossBot(l.level).id)}" alt="" data-hide-on-error>
+    <span class="nexttop"><span class="grow"><small class="kick">${started ? t("continue") : t("start")} · ${t("level")} ${num(l.level)}</small>
         <b>${num(l.id)} · ${tx(l.title)}</b>
         <small>${t("lessonOf").replace("{i}", num(lv.lessons.indexOf(l) + 1)).replace("{n}", num(lv.lessons.length))} · ${t("aboutMin").replace("{n}", num(minutes))}</small></span></span>
-    <span class="nextgo">${s.lessons[LEVELS[0].lessons[0].id] ? t("continue") : t("start")} ${icon("arrowRight")}</span></button>`;
+    <span class="nextgo">${started ? t("continue") : t("start")} ${icon("arrowRight")}</span></button>`;
 }
 
-/** Today's puzzle, the next bot and the daily goal; the openings trainer joins once it is open. */
+/** Clean Champion (#151): two tiles (today's puzzle, the next bot) and the topics as a list with coloured dots. */
 function miniTiles(s: ReturnType<typeof store.get>): string {
-  const n = s.goal.date === today() ? Math.min(s.goal.n, GOAL) : 0;
   const dailyDone = s.daily.date === today() && s.daily.solved;
   const nextBot = nextOpponent(s.rating.r, s.stats.botWins);
-  const tile = (href: string, cls: string, ic: Parameters<typeof icon>[0], title: string, sub: string) =>
-    `<button class="mtile ${cls}" data-href="${href}">${icon(ic)}<b>${title}</b><small>${sub}</small></button>`;
-  return `<div class="mtiles ${openingsOpen() ? "six" : "five"}">
-    ${tile("#/puzzles/daily", "t1", dailyDone ? "check" : "target", t("dailyTitle"), dailyDone ? t("dailyDone") : t("dailyReward"))}
-    ${tile(`#/play/${nextBot.id}`, "t4", "swords", t("playBot").replace("{bot}", tx(nextBot.name)), t("playNextSub"))}
-    <div class="mtile goal"><span class="goalring" style="--deg:${Math.round((n / GOAL) * 360)}deg"><span>${num(n)}/${num(GOAL)}</span></span><b>${n >= GOAL ? t("goalDone") : t("goalTitle")}</b></div>
-    ${openingsOpen() ? tile("#/openings", "t2", "book", t("courseTitle"), dueCount() ? t("openDueHome").replace("{n}", num(dueCount())) : t("openNoneDueShort")) : ""}
-    ${tile("#/endgames", "t6", "crown", t("egAllTitle"), (egDue() ? t("egHomeSubDue").replace("{k}", num(egDue())) : t("egHomeSub")).replace("{n}", num(egLearnt())).replace("{m}", num(ENDGAMES.length)))}
-    ${tile("#/mates", "t5", "target", t("matesTitle"), (matesDue() ? t("matesHomeSub").replace("{k}", num(matesDue())) : t("matesLearnt")).replace("{n}", num(matesLearnt())).replace("{m}", num(MATES.length)))}
+  const topic = (href: string, cls: string, title: string, sub: string) =>
+    `<button class="trow" data-href="${href}"><i class="tdot ${cls}"></i><b>${title}</b><span class="tsub">${sub}</span>${icon("chevronRight")}</button>`;
+  return `<div class="mtiles two">
+    <button class="mtile t1" data-href="#/puzzles/daily"><b>${t("dailyTitle")}</b><small>${dailyDone ? t("dailyDone") : t("dailyReward")}</small>${dailyDone ? "" : `<span class="xpchip">+${num(10)} XP</span>`}</button>
+    <button class="mtile t4" data-href="#/play/${nextBot.id}"><img class="botface2" src="${epicFace(nextBot.id)}" alt="" data-hide-on-error><b>${t("playBot").replace("{bot}", tx(nextBot.name))}</b><small>~${num(nextBot.rating)} · ${t("playNextSub")}</small></button>
+  </div>
+  <h2 class="sec">${t("topicsTitle")}</h2>
+  <div class="topics">
+    ${openingsOpen() ? topic("#/openings", "d1", t("courseTitle"), dueCount() ? t("openDueHome").replace("{n}", num(dueCount())) : t("openNoneDueShort")) : ""}
+    ${topic("#/mates", "d2", t("matesTitle"), (matesDue() ? t("matesHomeSub").replace("{k}", num(matesDue())) : t("matesLearnt")).replace("{n}", num(matesLearnt())).replace("{m}", num(MATES.length)))}
+    ${topic("#/endgames", "d3", t("egAllTitle"), (egDue() ? t("egHomeSubDue").replace("{k}", num(egDue())) : t("egHomeSub")).replace("{n}", num(egLearnt())).replace("{m}", num(ENDGAMES.length)))}
   </div>`;
 }
 
@@ -304,14 +294,16 @@ function home() {
   const shown = LEVELS[(homeLevel || curLevel) - 1];
   const levelDone = (n: number) => LEVELS[n - 1].lessons.every(l => s.lessons[l.id]);
   const testCount = (lv: Level) => lv.test!.packs.reduce((a, p) => a + p.count, 0);
+  const goalN = s.goal.date === today() ? Math.min(s.goal.n, GOAL) : 0;
   const ring = (pct: number, color: string, ic: string) =>
     `<span class="ring" style="--p:${pct}%;--c:${color}"><span>${ic}</span></span>`;
   app.innerHTML = `<div class="screen club tabbed">
     <header class="clubhead">
       <div class="clubtop"><span class="clubbrand"><img class="swcmark" src="art/swc-mark.webp" alt="Sikh World Championships">${t("appName")}</span>
-        <span class="topbtns"><button class="iconbtn dark" data-themeflip aria-label="${t((s.themeMode ?? "dark") === "dark" ? "themeToLight" : "themeToDark")}">${icon((s.themeMode ?? "dark") === "dark" ? "light" : "dark")}</button>
+        <span class="topbtns"><button class="iconbtn dark" data-themeflip aria-label="${t((s.themeMode ?? "light") === "dark" ? "themeToLight" : "themeToDark")}">${icon((s.themeMode ?? "light") === "dark" ? "light" : "dark")}</button>
         <button class="iconbtn dark" data-settings aria-label="${t("settings")}">${icon("settings")}</button></span></div>
-      <h1>${s.lessons[all[0].id] ? t("welcomeBack") : t("welcomeNew")}</h1>
+      <div class="homegreet"><h1>${s.lessons[all[0].id] ? t("welcomeBack") : t("welcomeNew")}</h1>
+        <span class="goalring" role="img" aria-label="${t("goalTitle")}: ${goalN} / ${GOAL}" style="--deg:${Math.round((goalN / GOAL) * 360)}deg"><span>${num(goalN)}/${num(GOAL)}</span></span></div>
       <div class="homechips"><span>${icon("flame")}${num(s.streak.days)}</span><span>${icon("xp")}${num(s.xp)}</span><span>${icon("trophy")}${t("level")} ${num(curLevel)}</span></div>
     </header>
     ${current ? nextCard(current, s) : ""}
@@ -374,7 +366,7 @@ function home() {
   app.querySelector<HTMLButtonElement>("[data-settings]")!.onclick = () => go("#/settings");
   // DECISIONS #117: one tap swaps the look, from the top of the home screen
   app.querySelector<HTMLButtonElement>("[data-themeflip]")!.onclick = () => {
-    store.set({ themeMode: (store.get().themeMode ?? "dark") === "dark" ? "light" : "dark" }); applyTheme(); route();
+    store.set({ themeMode: (store.get().themeMode ?? "light") === "dark" ? "light" : "dark" }); applyTheme(); route();
   };
   app.querySelectorAll<HTMLButtonElement>("[data-href]").forEach(b => b.onclick = () => go(b.dataset.href!));
   if (account.signedIn()) void homeworkCard(app.querySelector<HTMLElement>("[data-homework]")!, go);
@@ -415,7 +407,7 @@ function settings() {
     ${s.look !== "adult" ? `<div class="group"><h2>${icon("medal")} ${t("frameLabel")}</h2>
       <div class="themes" role="group" data-seg="frame">${(["", "gold", "phulkari"] as const).map(k => `<button data-v="${k}" aria-pressed="${(s.frame ?? "") === k}"${k ? lockAttr("frame", k) : ""}>
         ${avatarHTML(family.current(), k ? `fr-${k}` : "")}<small>${k ? lockLabel("frame", k, tx(rewardFor("frame", k)!.name)) : t("frameNone")}</small>${k ? lockPip("frame", k) : ""}</button>`).join("")}</div></div>` : ""}
-    <div class="group"><h2>${icon("sun")} ${t("themeLabel")}</h2>${seg("themeMode", s.themeMode ?? "dark", [["dark", t("themeDark")], ["light", t("themeLight")]])}</div>
+    <div class="group"><h2>${icon("sun")} ${t("themeLabel")}</h2>${seg("themeMode", s.themeMode ?? "light", [["dark", t("themeDark")], ["light", t("themeLight")]])}</div>
     <div class="group"><h2>${icon("music")} ${t("soundLabel")}</h2>${seg("sound", String(s.sound), [["true", t("soundOn")], ["false", t("soundOff")]])}</div>
     ${OFFLINE_APP ? "" : `<div class="group"><h2>${icon("music")} ${t("musicLabel")}</h2>${seg("music", String(s.music !== false), [["true", t("soundOn")], ["false", t("soundOff")]])}<p class="note">${t("musicNote")}</p></div>`}
     <div class="group"><h2>${icon("sound")} ${t("voiceLabel")}</h2>${seg("voice", String(voiceOn()), [["true", t("soundOn")], ["false", t("soundOff")]])}<p class="note">${t("voiceNote")}</p></div>

@@ -1071,22 +1071,20 @@ textarea.textin { resize: vertical; }
 .wb .wlogo.swc { width: auto; height: 46px; border-radius: 0; object-fit: contain; }
 .swcmark { height: 26px; width: auto; display: block; }
 
-/* the game screen: black and gold, player bars above and below the board, the move strip, an icon row */
-html:has(.gamescreen), html:has(.gamescreen) body { background: var(--swc-black); }
-.gamescreen { background: var(--swc-black); color: var(--swc-ivory); }
-/* games are always dark (look C), even in the Light look: the colour tokens follow, so bubbles, bars and sheets inside a game
-   never come out white with ivory text (found by the contrast check, 2026-10-16) */
-.gamescreen { --bg: #141414; --surface: #1F1D1A; --surface-2: #2B2824; --ink: #F2EBDD; --muted: #A79E8E; --line: #34302A; --tint: #2A2416; }
-.gamescreen .lessonbar h1, .gamescreen .pbar b { color: var(--swc-ivory); }
-.gamescreen .lessonbar small, .gamescreen .pbar small, .gamescreen .gstate, .gamescreen .note { color: var(--swc-muted); }
-.gamescreen .gstate b { color: var(--swc-ivory); } .gamescreen .gstate b.warn { color: #FF8A5B; }
-.gamescreen .iconbtn { background: #2B2824; color: var(--swc-ivory); }
-.gamescreen .pbar { background: var(--swc-panel); border-radius: 12px; padding: 6px 8px; }
-.gamescreen .movelist { color: var(--swc-muted); } .gamescreen .movelist i { color: #A39C90; }
-.gamescreen .movelist span, .gamescreen .movelist .mv { color: var(--swc-ivory); background: none; }
-.gamescreen .movelist .mv.on { background: color-mix(in srgb, var(--swc-saffron) 30%, transparent); border-radius: 6px; }
-.gamescreen .btn.ghost { background: #2B2824; color: var(--swc-ivory); box-shadow: 0 4px 0 #0E0D0C; }
-.gamescreen .btn.ghost:active { box-shadow: 0 0 0 #0E0D0C; }
+/* the game screen, LIGHT since Clean Champion (DECISIONS #151, the user's pick): the page's own tokens, white player bars,
+   a navy running clock; in the dark theme the same tokens simply turn dark. (Before: always black and gold, #110.) */
+html:has(.gamescreen), html:has(.gamescreen) body { background: var(--bg); }
+.gamescreen { background: var(--bg); color: var(--ink); }
+.gamescreen .lessonbar h1, .gamescreen .pbar b { color: var(--ink); }
+.gamescreen .lessonbar small, .gamescreen .pbar small, .gamescreen .gstate, .gamescreen .note { color: var(--muted); }
+.gamescreen .gstate b { color: var(--ink); } .gamescreen .gstate b.warn { color: var(--bad); }
+.gamescreen .iconbtn { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.gamescreen .pbar { background: var(--surface); border-radius: 14px; padding: 6px 8px; box-shadow: var(--shadow); }
+.gamescreen .movelist { color: var(--muted); } .gamescreen .movelist i { color: var(--muted); }
+.gamescreen .movelist span, .gamescreen .movelist .mv { color: var(--ink); background: none; }
+.gamescreen .movelist .mv.on { background: color-mix(in srgb, var(--saffron) 22%, transparent); border-radius: 6px; }
+.gamescreen .btn.ghost { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.gamescreen .btn.ghost:active { box-shadow: none; }
 /* the actions as a row of icon buttons with a small label (chess.com's undo / hint / draw / resign row) */
 .gamescreen .actions[data-acts] { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
 .gamescreen .actions[data-acts] > .btn { flex-direction: column; gap: 2px; min-height: 58px; padding: 6px 4px; font-size: 12.5px; }
@@ -1098,7 +1096,6 @@ html:has(.gamescreen), html:has(.gamescreen) body { background: var(--swc-black)
   .tabbar { left: 0; top: 0; bottom: 0; transform: none; width: 92px; max-width: none; height: 100vh; flex-direction: column;
     justify-content: flex-start; gap: 6px; padding: 18px 0; border-top: 0; border-right: 1px solid var(--line); box-shadow: none; }
   .tabbed, .screen:has(+ .tabbar) { padding-bottom: 24px; }
-  html:has(.gamescreen) .tabbar { background: #0E0D0C; border-right-color: #2B2824; }
 }
 
 /* look C on the home screen (DECISIONS #110): a light card with the gold Continue, cream 3D tiles, a dark bar */
@@ -1166,9 +1163,8 @@ html:not([data-theme="dark"]) .trp.off { color: #6B6B74; }
 .board.co-out .sq .co { color: var(--muted); font-size: 11px; }
 .board.co-out .sq .co.f { right: auto; left: 50%; bottom: -15px; transform: translateX(-50%); }
 .board.co-out .sq .co.r { left: -12px; top: 50%; transform: translateY(-50%); }
-.gamescreen .frame .board.co-out .sq .co { color: #C9B48A; }
-/* the coach's coloured words inside a game, light enough on the game's black in both looks */
-.gamescreen .gcoach .bubble b.idea { color: #8FD19E; } .gamescreen .gcoach .bubble b.warn { color: #FF8A5B; }
+/* the coach's coloured words inside a game (dark theme: theme-dark.css lightens them) */
+.gamescreen .gcoach .bubble b.idea { color: #1F7A5C; } .gamescreen .gcoach .bubble b.warn { color: #B4380A; }
 /* board editor (DECISIONS #115, option C) */
 .edtray { display: flex; gap: 4px; background: #D9CCB2; border-radius: 12px; padding: 5px; }
 .edpc { flex: 1; aspect-ratio: 1; max-width: 52px; border: 0; border-radius: 9px; background: none; display: grid; place-items: center; padding: 3px; cursor: pointer; }
@@ -1223,7 +1219,6 @@ body { padding-top: var(--sat); padding-bottom: var(--sab); }
 .herocoach img, .herocoach svg { width: 100%; height: 100%; object-fit: contain; display: block; }
 /* behind the status bar: a solid strip, so text scrolling up never runs under the clock (seen on Android 2026-10-17) */
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--sat); background: var(--bg); z-index: 60; pointer-events: none; }
-html:has(.gamescreen) body::before { background: #141414; }
 
 /* wide screens on the website (DECISIONS #126, option B; src/wide.ts splits each screen into two columns).
    Off a wide screen the columns are invisible to the layout, so phones keep the one column. */
@@ -1242,7 +1237,6 @@ html:has(.gamescreen) body::before { background: #141414; }
     width: min(calc(100vh - 180px), calc(100vw - 92px - 64px - 400px)); min-width: 420px; }
   html.wide .screen[data-wide="board"] .wright { flex: 1; min-width: 340px; max-width: 520px; padding: 16px; border-radius: 16px;
     background: var(--surface); border: 1px solid var(--line); min-height: calc(100vh - 40px); }
-  html.wide .gamescreen .wright { background: #1A1816; border-color: #2B2824; }
   /* the home screen: today's lesson and the tiles on the left, the level on the right */
   html.wide .screen[data-wide="home"] { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 28px; align-items: start; align-content: start; }
   html.wide .screen[data-wide="home"] .clubhead { grid-column: 1 / -1; }
@@ -1254,19 +1248,19 @@ html:has(.gamescreen) body::before { background: #141414; }
   html.wide .screen[data-wide="home"] .mtiles.five .mtile b { font-size: 13px; }
 
   /* the bot game's panel as three tabs (DECISIONS #128, option C "Tabs, like chess.com") */
-  html.wide .wtabs { display: flex; gap: 4px; border-bottom: 1px solid #34302A; }
-  html.wide .wtab { flex: 1; min-height: 44px; border: 0; background: none; color: var(--swc-muted); font: inherit; font-weight: 700; font-size: 15px;
+  html.wide .wtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+  html.wide .wtab { flex: 1; min-height: 44px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; font-size: 15px;
     border-bottom: 3px solid transparent; margin-bottom: -1px; border-radius: 8px 8px 0 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  html.wide .wtab[aria-selected="true"] { color: var(--swc-ivory); border-bottom-color: var(--swc-saffron); }
-  html.wide .wtab:hover { color: var(--swc-ivory); }
-  html.wide .wtab:focus-visible { outline: 3px solid var(--swc-saffron); outline-offset: -3px; }
-  html.wide .wdot { width: 9px; height: 9px; border-radius: 50%; background: var(--swc-saffron); }
+  html.wide .wtab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--saffron); }
+  html.wide .wtab:hover { color: var(--ink); }
+  html.wide .wtab:focus-visible { outline: 3px solid var(--kesri); outline-offset: -3px; }
+  html.wide .wdot { width: 9px; height: 9px; border-radius: 50%; background: var(--saffron); }
   html.wide .wdot[hidden], html.wide .wpanel[hidden] { display: none; }
   html.wide .wpanel { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
   /* Moves: a vertical list, move number then White's move then Black's, with the arrows and the buttons under it */
   html.wide .wpanel .moverow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   html.wide .wpanel .moverow .movelist { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: 2.4em 1fr 1fr; align-content: start; gap: 2px 4px;
-    white-space: normal; overflow-x: hidden; overflow-y: auto; min-height: 160px; max-height: calc(100vh - 430px); scrollbar-width: thin; padding: 4px; background: #141414; border-radius: 10px; }
+    white-space: normal; overflow-x: hidden; overflow-y: auto; min-height: 160px; max-height: calc(100vh - 430px); scrollbar-width: thin; padding: 4px; background: var(--surface-2); border-radius: 10px; }
   html.wide .wpanel .movelist i { margin: 0; align-self: center; text-align: right; }
   html.wide .wpanel .movelist > .mv:first-child { grid-column: 2; }   /* a game that starts with Black to move */
   html.wide .wpanel .movelist .mv { min-height: 36px; padding: 4px 8px; text-align: left; font-size: 15px; }
@@ -1274,9 +1268,9 @@ html:has(.gamescreen) body::before { background: #141414; }
   html.wide .wpanel .actions .btn, html.wide .wpanel .coachbtns .btn { min-height: 44px; }
   html.wide .wpanel .actions { margin-top: auto; }
   html.wide .wopen { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-  html.wide .wopen small { color: var(--swc-muted); font-size: 13px; }
-  html.wide .wopen b { font-size: 22px; line-height: 1.25; color: var(--swc-gold, var(--gold)); }
-  html.wide .wopen.none { color: var(--swc-muted); }
+  html.wide .wopen small { color: var(--muted); font-size: 13px; }
+  html.wide .wopen b { font-size: 22px; line-height: 1.25; color: var(--gold-text, var(--gold)); }
+  html.wide .wopen.none { color: var(--muted); }
 }
 
 /* the openings course boxes (DECISIONS #127, option A "traffic light"): green = where to go, dashed green = also good,
@@ -1468,7 +1462,7 @@ html.wide .mateshub .botlist { display: grid; grid-template-columns: 1fr 1fr; ga
 :root { --star-arrow: #F0C048; --star-arrow-2: #D9DEE3; --trail: #F0C048; }
 .ghostpc { position: absolute; inset: 0; display: grid; place-items: center; opacity: .42; pointer-events: none; }
 .ghostpc > * { width: 100%; height: 100%; }
-.lmeter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--swc-ivory, #F4EAD6); min-height: 22px; }
+.lmeter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); min-height: 22px; }
 .lmeter .hbar { flex: 1; height: 12px; border-radius: 8px; background: #2A1D13; overflow: hidden; border: 1px solid #5A4029; }
 .lmeter .hbar i { display: block; height: 100%; background: #F4EAD6; transition: width .4s; }
 .lmeter span { white-space: nowrap; }

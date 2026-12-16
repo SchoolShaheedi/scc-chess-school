@@ -43,6 +43,8 @@ export function puzzleHub(root: HTMLElement, level: number, go: Go) {
       <span class="grow"><small>${t("dailyTitle")} · ${t("level")} ${num(level)}</small><b>${done ? t("dailyDone") : t("dailyFind")}</b>
         <small>${done ? t("dailyTomorrow") : t("dailyReward")}</small></span>
       <span class="playbtn">${icon(done ? "check" : "play")}</span></button>
+    <h2 class="sec">${t("practise")}</h2>
+    <div class="rowlist">
     ${bankDue() ? `<button class="rushcard bank" data-bank><span class="rushicon">${icon("again")}</span>
       <span class="grow"><b>${t(store.get().look === "young" ? "bankTitleYoung" : "bankTitle")}</b><small>${t("bankAbout")}</small></span>
       <span class="best"><small>${t("bankDue")}</small><b>${num(bankDue())}</b></span></button>` : ""}
@@ -66,6 +68,7 @@ export function puzzleHub(root: HTMLElement, level: number, go: Go) {
     <button class="rushcard" data-rush><span class="rushicon">${icon("timer")}</span>
       <span class="grow"><b>${t("rushTitle")}</b><small>${t("rushAbout")}</small></span>
       <span class="best"><small>${t("rushBest")}</small><b>${num(s.rushBest)}</b></span></button>
+    </div>
     <p class="note">${t("puzzlesSource")}</p></div>${tabbar("puzzles")}`;
   root.querySelector<HTMLButtonElement>("[data-back]")!.onclick = () => go("#/");
   root.querySelector<HTMLButtonElement>("[data-daily]")!.onclick = () => go("#/puzzles/daily");

@@ -31,12 +31,13 @@ export function mePage(root: HTMLElement, go: (h: string) => void) {
   const wins = Object.values(s.stats.botWins).reduce((a, n) => a + n, 0);
   const list = games();
   root.innerHTML = `<div class="screen club tabbed">
+    <div class="metop"><h1 class="grow">${t("tabMe")}</h1><button class="iconbtn dark" data-settings aria-label="${t("settings")}">${icon("settings")}</button></div>
     <header class="clubhead mehead">
-      <div class="clubtop"><span></span><button class="iconbtn dark" data-settings aria-label="${t("settings")}">${icon("settings")}</button></div>
       <button class="meav kidswitch" data-family aria-label="${t("famTitle")}">${myAvatarHTML(`big${s.frame && allowed("frame", s.frame) ? ` fr-${s.frame}` : ""}`)}<span class="swap">${icon("users")}</span></button>
       <h1>${tx(r.name)}</h1>
       <div class="xpbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <small>${r.next ? t("meToNext").replace("{x}", num(s.xp)).replace("{n}", num(r.next)) : `${num(s.xp)} ${t("xp")}`}</small>
+      <b class="xpbadge" aria-label="${num(s.xp)} ${t("xp")}">${num(s.xp)}</b>
     </header>
     ${rewardsTop(s, tr)}
     <h2 class="sec">${t("meMonth")} <span>${icon("flame")} ${num(s.streak.days)}</span></h2>

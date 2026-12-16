@@ -1,0 +1,250 @@
+/* CLEAN CHAMPION (DECISIONS #151, picked by the user from 02_Design/trials/design-directions-2026-12.png + c-screens-2026-12.png).
+   Light and calm like chess.com: page #F7F6F2, white cards (radius 18, soft shadow), saffron buttons, a deep-indigo feature card with
+   a Sikh-warrior hero bleeding off its right edge, maroon as the third accent, gold only for the small kicker on the indigo.
+   Loaded LAST (main.ts), so it wins over styles.css and theme-dark.css; the dark theme gets the same layout through the tokens
+   (the dark block at the bottom). Look and layout only: every class and data-* hook the app and the tests use is still there.
+
+   Contrast: saffron #E07B1F carries INK text (5.3:1; white on it is 3.0:1). Text-sized saffron (links, the active tab) uses
+   --kesri #B85A0B (4.7:1 on white). Muted #646B66 is 5.1:1 on white and 4.7:1 on the page. */
+
+:root {
+  --saffron: #E07B1F; --indigo: #16294B; --indigo-2: #1F3A6B; --maroon: #8B1E3F; --kick: #F0C048;
+  --kesri: #B85A0B; --kesri-deep: #8F4207; --navy: #16294B; --wal: #16294B; --wal-2: #1F3A6B;
+  --bg: #F7F6F2; --surface: #FFFFFF; --surface-2: #EFEDE6; --ink: #1D2420; --muted: #646B66; --line: #E7E4DB;
+  --radius: 18px; --shadow: 0 1px 3px rgba(0, 0, 0, .08);
+  --soft: #FDEBD7; --soft-ink: #8F4207;       /* a pale saffron chip and its text (6.6:1) */
+  --on-indigo: rgba(255, 255, 255, .84);
+  --gold-text: #8A6A1A;
+}
+[data-look="young"] { --radius: 24px; }
+[data-look="adult"] { --radius: 12px; }
+
+/* ---------- buttons: flat saffron, ink text, a quiet press ---------- */
+.btn, [data-look="adult"] .btn, [data-look="young"] .btn, .btn.gold {
+  background: var(--saffron); color: #1D2420; font-weight: 800; box-shadow: none; border-radius: 12px;
+  transition: transform .08s, filter .12s;
+}
+.btn:hover { filter: brightness(1.04); }
+.btn:active, [data-look="adult"] .btn:active { transform: scale(.98); box-shadow: none; }
+.btn:disabled { box-shadow: none; }
+.btn.ghost, [data-look="adult"] .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.btn.ghost:active { box-shadow: none; }
+.btn.danger { background: var(--maroon); color: #fff; box-shadow: none; }
+.btn.google, .btn.apple { box-shadow: none; }
+.iconbtn, .iconbtn.dark { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.pill { background: var(--surface); box-shadow: var(--shadow); }
+.linkbtn { color: var(--kesri); }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+
+/* section headings: small, muted, in capitals (never in Gurmukhi, which has no capitals and is never letter-spaced) */
+.sec { font: 700 13px/1.3 var(--font); color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin: 22px 2px 8px; }
+.sec span { font-weight: 600; letter-spacing: 0; text-transform: none; }
+:lang(pa) .sec { text-transform: none; font-size: 15px; letter-spacing: 0; }
+
+/* ---------- the tab bar: white, the current tab in saffron ---------- */
+.tabbar, html:has(.gamescreen) .tabbar { background: var(--surface); border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding-top: 6px; }
+.tab { color: var(--muted); font-size: 12px; font-weight: 600; min-width: 60px; min-height: 52px; }
+.tab .ic { font-size: 22px; }
+.tab.on { color: var(--kesri); font-weight: 800; }
+.tab.on::before { content: ""; position: absolute; top: -7px; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; background: var(--saffron); }
+.tab .dotbadge { background: var(--maroon); box-shadow: 0 0 0 2px var(--surface); }
+body::before, html:has(.gamescreen) body::before { background: var(--bg); }
+
+/* ---------- home ---------- */
+.club { gap: 0; }
+.clubhead { background: none; border: 0; border-radius: 0; margin: 0 -16px; padding: 12px 16px 6px; color: var(--ink); }
+.clubtop { margin-bottom: 8px; }
+.clubbrand { font-weight: 700; color: var(--muted); font-size: 14px; }
+.swcmark { height: 28px; border-radius: 8px; }
+.homegreet { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.clubhead h1 { font: 800 28px/1.15 var(--display); color: var(--ink); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.goalring { width: 52px; height: 52px; flex: none; background: conic-gradient(var(--saffron) 0 var(--deg), var(--line) 0); }
+.goalring > span { width: 42px; height: 42px; background: var(--bg); font-size: 13px; font-weight: 800; color: var(--ink); }
+.homechips { margin-top: 10px; }
+.homechips span { background: var(--surface); box-shadow: var(--shadow); color: var(--ink); }
+.homechips svg { color: var(--kesri); }
+
+/* the big feature card: indigo, the warrior bleeding off the right */
+.nextcard, .oppcard, .contcard {
+  position: relative; overflow: hidden; background: var(--indigo); color: #fff; border: 0; border-radius: 22px;
+  box-shadow: 0 6px 18px rgba(22, 41, 75, .22); margin: 14px 0 12px;
+}
+.nextcard { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px; min-height: 204px; width: 100%; text-align: left; }
+.nextcard:active { transform: scale(.995); }
+.nexthero, .opphero { position: absolute; top: 0; right: 0; bottom: 0; width: 48%; height: 100%; object-fit: cover; object-position: 50% 30%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 38%); mask-image: linear-gradient(to right, transparent 0, #000 38%); }
+.nexttop { position: relative; z-index: 1; display: block; max-width: 56%; }
+.nextcard .kick, .oppkick { display: block; font: 800 12px/1.3 var(--font); color: var(--kick); text-transform: uppercase; letter-spacing: .09em; opacity: 1; }
+:lang(pa) .nextcard .kick, :lang(pa) .oppcard .oppkick { text-transform: none; font-size: 14px; letter-spacing: 0; }
+.nextcard b { font: 800 22px/1.2 var(--display); color: #fff; margin: 6px 0 4px; }
+.nextcard small { color: var(--on-indigo); opacity: 1; font-size: 13.5px; }
+.nextcard .kick { color: var(--kick); }
+.nextgo { position: relative; z-index: 1; background: var(--saffron); color: #1D2420; box-shadow: none; border-radius: 12px; width: auto; min-height: 46px; padding: 11px 20px; font-size: 16px; margin-top: auto; }
+.nextcard:active .nextgo { transform: none; box-shadow: none; }
+
+/* two tiles */
+.mtiles, .mtiles.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 4px; }
+.mtile, .mtile.t1, .mtile.t2, .mtile.t4, .mtile.t5, .mtile.t6, .playcard {
+  background: var(--surface); color: var(--ink); border: 0; border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 14px; min-height: 112px; align-content: start; justify-items: start; text-align: left; gap: 4px;
+}
+.mtile:active { transform: scale(.98); box-shadow: var(--shadow); }
+.mtile.t6 { outline: 0; }
+.mtile b { font-size: 16px; line-height: 1.25; }
+.mtile small { font-size: 13px; color: var(--muted); opacity: 1; line-height: 1.35; }
+.xpchip { margin-top: auto; padding: 4px 10px; border-radius: 999px; background: var(--soft); color: var(--soft-ink); font-weight: 800; font-size: 12.5px; }
+.botface2 { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--surface), 0 1px 4px rgba(0, 0, 0, .25); margin-bottom: 2px; }
+
+/* topics as a list, with coloured dots */
+.topics, .rowlist, .ways { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: block; }
+.trow { display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; row-gap: 0; align-items: center; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; color: var(--ink); }
+.trow .tdot { grid-row: 1 / span 2; } .trow .ic { grid-row: 1 / span 2; grid-column: 3; }
+.trow:last-child { border-bottom: 0; }
+.trow b { font-size: 16px; font-weight: 700; line-height: 1.25; }
+.tsub { grid-column: 2; color: var(--muted); font-size: 13.5px; min-width: 0; }
+.trow b { grid-column: 2; }
+.trow .ic { color: var(--muted); font-size: 16px; }
+.tdot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.tdot.d1 { background: var(--saffron); } .tdot.d2 { background: var(--maroon); } .tdot.d3 { background: var(--indigo-2); }
+
+/* the level card and the lesson list (reached from the home screen) */
+.lvprog, .lslist, .lvcard, .goalcard, .botcard, .slotcard, .rtile, .numrow div, .ratingcard, .nexttrophy, .group, .gamerow, .themerow, .pupil, .inscard {
+  background: var(--surface); border: 0; box-shadow: var(--shadow); }
+.lvprog { margin-top: 16px; border-radius: var(--radius); }
+.lslist { border-radius: var(--radius); }
+.li { border-bottom-color: var(--line); }
+.li.current, .lvcard.on, .botcard.on, .rtile.on { background: var(--soft); box-shadow: inset 0 0 0 2px var(--saffron); }
+.lvcard { border-radius: var(--radius); }
+.ring { background: conic-gradient(var(--c) 0 var(--p), var(--line) 0); }
+.ring > span { background: var(--surface); }
+.lvprog .ubar, .xpbar, .ubar { background: var(--line); }
+.lvprog .ubar i, .xpbar i, .ubar i { background: var(--saffron); }
+.testbar i { background: var(--saffron); }
+.group h2 .ic { color: var(--kesri); }
+
+/* ---------- Play ---------- */
+.oppcard { display: block; text-align: left; margin: 6px 0 12px; padding: 20px; min-height: 212px; }
+.oppbody { position: relative; z-index: 1; max-width: 58%; display: grid; gap: 4px; justify-items: start; }
+.oppcard .oppkick { margin: 0; color: var(--kick); }
+.oppcard h2 { font: 800 27px/1.15 var(--display); color: #fff; margin: 2px 0 0; }
+.oppcard h2 small { color: var(--kick); font-size: 15px; font-weight: 700; margin-left: 4px; }
+.oppcard p { color: var(--on-indigo); margin: 0 0 8px; font-size: 14px; }
+.ratingnote { margin: -4px 2px 6px; }
+.playtiles { margin-top: 4px; }
+.playcard { display: grid; grid-template-columns: 1fr; margin: 0; width: 100%; font-size: 14px; }
+.playcard .rushicon, .playcard .orbgem.card { width: 34px; height: 34px; margin-bottom: 4px; font-size: 18px; background: var(--soft); color: var(--soft-ink); }
+.playcard .orbgem.card { background: radial-gradient(circle at 35% 30%, #FFF1C4, #F2B53A 55%, #A86E10); }
+.playcard b { color: var(--ink); font-size: 16px; }
+.playcard small { color: var(--muted); font-size: 13px; }
+.playcard > .ic { display: none; }
+.coachcard, .powercard, .puzzlecard, .opencard, .anacard, .onlinecard, .tncard { background: var(--surface); }
+.botfaces { gap: 12px 6px; }
+.botface .botart { width: min(64px, 100%); border: 2px solid var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, .22); }
+.botface.on .botart { border-color: var(--saffron); box-shadow: 0 0 0 2px rgba(224, 123, 31, .35); }
+.botface span { font-size: 13px; font-weight: 700; min-height: 1.3em; }
+.botface small { font-size: 12px; }
+.ways { display: block; }
+.waychip { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 16px; text-align: left; }
+.waychip:last-child { border-bottom: 0; }
+.waychip span { flex: 1; }
+.waychip svg { color: var(--kesri); }
+.waychip svg:last-child { color: var(--muted); width: 16px; height: 16px; }
+
+/* ---------- Puzzles ---------- */
+.contcard { display: flex; align-items: center; gap: 14px; padding: 18px; text-align: left; width: 100%; margin: 6px 0 12px; }
+.contcard .thumb { order: 2; width: 112px; border-radius: 8px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .12); }
+.contcard .grow { order: 1; }
+.contcard small { color: var(--kick); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+:lang(pa) .contcard small { text-transform: none; font-size: 13.5px; letter-spacing: 0; }
+.contcard b { color: #fff; font: 800 20px/1.2 var(--display); margin: 4px 0; }
+.contcard small:last-child { color: var(--on-indigo); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13.5px; }
+.contcard .playbtn { order: 3; background: var(--saffron); color: #1D2420; box-shadow: none; }
+.rushcard { background: var(--surface); border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+.rushcard .rushicon { background: var(--soft); color: var(--soft-ink); width: 38px; height: 38px; font-size: 18px; }
+.rushcard .best b { color: var(--kesri); }
+.rowlist .rushcard { border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); background: none; min-height: 58px; }
+.rowlist .rushcard:last-child { border-bottom: 0; }
+.rowlist .rushcard.bank .rushicon { background: #F6DDE4; color: var(--maroon); }
+.rowlist .rushcard > .ic:last-child { color: var(--muted); width: 16px; height: 16px; }
+
+/* ---------- Me ---------- */
+.mehead { display: grid; grid-template-columns: 72px 1fr auto; column-gap: 14px; row-gap: 2px; align-items: center; text-align: left; margin: 0 0 12px;
+  padding: 14px 16px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+.metop { margin-bottom: 10px; }
+.metop h1 { font: 800 24px/1.2 var(--display); }
+.mehead { margin-left: 0; margin-right: 0; }
+.meav { margin: 0; width: 72px; height: 72px; grid-row: 1 / span 3; background: var(--surface-2); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--saffron); color: var(--indigo); }
+.mehead h1 { margin: 0; font: 800 20px/1.2 var(--display); }
+.mehead .xpbar { margin: 4px 0 0; grid-column: 2 / -1; }
+.mehead small { grid-column: 2 / -1; color: var(--muted); }
+.xpbadge { grid-column: 3; grid-row: 1; background: var(--indigo); color: #fff; border-radius: 999px; padding: 6px 14px; font: 800 20px/1 var(--display); }
+.numrow div { border-radius: 14px; }
+.cal i { background: var(--surface-2); } .cal i.y { background: var(--saffron); } .cal i.t { box-shadow: inset 0 0 0 2px var(--indigo); }
+.troph .trp .c { background: var(--soft); border-color: #F3C99A; color: var(--soft-ink); }
+.trp.off .c { background: var(--surface-2); border-color: var(--line); color: #6B6B74; }
+.htile.off img { filter: grayscale(1) opacity(.5); }
+.unlockban { background: var(--indigo); color: #fff; }
+.unlockban small { color: var(--kick); }
+.unlockban .ubar { background: rgba(255, 255, 255, .25); } .unlockban .ubar i { background: var(--saffron); }
+.nextcard, .contcard, .oppcard { color: #fff; }
+
+/* ---------- lists of things to learn: Endgames, Checkmates, Openings, Learn & play setup ---------- */
+.botlist { gap: 0; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.botlist .botcard { border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); background: none; }
+.botlist .botcard:last-child { border-bottom: 0; }
+.seg { background: var(--surface-2); }
+.seg button[aria-pressed="true"] { background: var(--surface); }
+
+/* ---------- a game and a lesson: light page, white bars, navy running clock ---------- */
+.frame { padding: 0; background: none; box-shadow: none; border-radius: var(--radius); }
+.frame .boardwrap { border-radius: 10px; box-shadow: var(--shadow); }
+[data-look="young"] .boardwrap { border: 6px solid var(--indigo); box-shadow: none; }
+[data-look="adult"] .frame { padding: 0; }
+.pbar .clk, .clockbar b { background: var(--surface-2); color: var(--muted); }
+.pbar .clk.run, .clockbar b.run, .gamescreen .pbar .clk.run { background: var(--indigo); color: #fff; }
+.pbar .clk.run.low, .clockbar b.run.low { background: var(--bad); color: #fff; }
+.bubble { box-shadow: var(--shadow); border-radius: 16px 16px 16px 6px; }
+.slidetext { box-shadow: var(--shadow); }
+.steps span.on { background: var(--kesri); }
+.segbar i { background: var(--line); } .segbar i.done { background: var(--saffron); } .segbar i.on { background: var(--indigo); }
+.progressdots i.on { background: var(--saffron); }
+.revbig { background: var(--indigo); color: #fff; } .revbig b { color: var(--kick); } .revbig small { color: var(--on-indigo); }
+.revbig.them { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.lessonbar h1 { font-size: 18px; font-weight: 800; }
+.lessonbar .iconbtn { box-shadow: var(--shadow); }
+
+/* wide screens: two tiles stay two */
+@media (min-width: 900px) {
+  html.wide .screen[data-wide="home"] .mtiles, html.wide .screen[data-wide="home"] .mtiles.two { grid-template-columns: 1fr 1fr; }
+  .tabbar { border-top: 0; border-right: 1px solid var(--line); }
+  .tab.on::before { top: 10px; bottom: 10px; left: -6px; right: auto; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
+}
+
+/* ---------- the dark theme: the same layout through the tokens ---------- */
+html[data-theme="dark"] {
+  --saffron: #F09A3A; --kesri: #F2A04B; --kesri-deep: #F2A04B; --indigo: #1B3159; --indigo-2: #7E9BD6; --maroon: #D9567C;
+  --soft: #3A2A16; --soft-ink: #F5C38A; --gold-text: #F0C048; --shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+html[data-theme="dark"] .btn, html[data-theme="dark"] .nextgo { color: #1D1408; }
+html[data-theme="dark"] .btn.ghost, html[data-theme="dark"] [data-look="adult"] .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: none; }
+html[data-theme="dark"] .tabbar { background: var(--surface); border-top-color: var(--line); }
+html[data-theme="dark"] .tab { color: var(--muted); } html[data-theme="dark"] .tab.on { color: var(--kesri); }
+html[data-theme="dark"] .goalring > span { background: var(--bg); }
+html[data-theme="dark"] .li.current, html[data-theme="dark"] .lvcard.on, html[data-theme="dark"] .botcard.on { background: var(--tint); }
+html[data-theme="dark"] :is(.mtile, .mtile.t1, .mtile.t4, .playcard, .coachcard, .powercard) { background: var(--surface); box-shadow: var(--shadow); }
+html[data-theme="dark"] .pbar .clk.run, html[data-theme="dark"] .clockbar b.run { background: var(--indigo); color: #fff; }
+html[data-theme="dark"] .xpbadge, html[data-theme="dark"] .unlockban, html[data-theme="dark"] .revbig { background: var(--indigo); }
+html[data-theme="dark"] .cal i.t { box-shadow: inset 0 0 0 2px var(--kesri); }
+
+/* the colour screen's hero, and the player bar's face */
+.botart.herobig { width: 200px; height: 200px; border-radius: 22px; box-shadow: var(--shadow); background: var(--indigo); filter: none; }
+.pbar .av { border-radius: 50%; }
+.pbar .av .botart { border-radius: 50%; }
+.metop { display: flex; align-items: center; gap: 10px; padding-top: 12px; }
+.metop h1 { flex: 1; min-width: 0; }
+/* the board sits inside the page's margins with rounded corners, as in the mock-ups (it ran edge to edge before, #137) */
+@media (max-width: 899px) {
+  .screen > .frame, .wleft > .frame { margin-inline: 0; }
+  .screen > .frame > .boardwrap, .wleft > .frame > .boardwrap { border-radius: 10px; box-shadow: var(--shadow); }
+  [data-look="adult"] .screen > .frame > .boardwrap { border-inline: 1px solid var(--line); border-radius: 6px; }
+}

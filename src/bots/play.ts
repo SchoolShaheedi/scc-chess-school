@@ -27,7 +27,7 @@ import { store } from "../store";
 import { tabbar } from "../tabbar";
 import { setLastGame } from "../review/screen";
 import { copyText, pgnOf } from "../play/pgn";
-import { type Bot, BOTS, botMove, nextOpponent } from "./bots";
+import { type Bot, BOTS, botMove, epicFace, epicHero, nextOpponent } from "./bots";
 import { goodMove, hanging } from "./gamecoach";
 import { isSacrifice } from "../review/insights";
 import { findTrap } from "./traps";
@@ -41,6 +41,9 @@ import { ALSO_GOOD, bookNext, gradeMove, isGreatSpot, type LearnLabel, LEVELS, t
 import type { Analysis, Score } from "../engine/uci";
 
 const art = (b: Bot, mood: "neutral" | "win" | "lose") => `<img class="botart" src="${b.art ?? `art/bots/${b.id}`}-${mood}.webp" alt="">`;
+/** Clean Champion (#151): the warrior's face on the player bar, its hero on the colour screen; a level boss keeps its own picture. */
+const faceArt = (b: Bot) => b.art ? art(b, "neutral") : `<img class="botart" src="${epicFace(b.id)}" alt="">`;
+const heroArt = (b: Bot) => b.art ? art(b, "neutral") : `<img class="botart herobig" src="${epicHero(b.id)}" alt="">`;
 const fill = (s: string, b: Bot) => s.replace("{bot}", tx(b.name));
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 /** Learn & play: how long the suggestions wait after your turn starts (DECISIONS #143, the user: "3 or 4 seconds"). */
@@ -54,25 +57,29 @@ export function botList(root: HTMLElement, go: (h: string) => void) {
   const s = store.get(), young = s.look === "young";
   const next = nextOpponent(s.rating.r, s.stats.botWins);
   const beaten = (b: Bot) => s.stats.botWins[b.id] > 0;
-  const chip = (attr: string, ic: Parameters<typeof icon>[0], label: string) => `<button class="waychip" ${attr}>${icon(ic)}<span>${label}</span></button>`;
+  const chip = (attr: string, ic: Parameters<typeof icon>[0], label: string) => `<button class="waychip" ${attr}>${icon(ic)}<span>${label}</span>${icon("chevronRight")}</button>`;
   root.innerHTML = `<div class="screen tabbed">
     <div class="lessonbar"><button class="iconbtn" data-home aria-label="${t("back")}">${icon("chevronLeft")}</button>
       <h1 class="grow">${t("tabPlay")}</h1></div>
     <div class="oppcard">
-      ${art(next, "neutral")}
-      <small class="oppkick">${t("nextOpponent")}</small>
-      <h2>${tx(next.name)} <small>~${num(next.rating)}</small></h2>
-      <p>${tx(next.about)}</p>
-      <button class="btn gold wide" data-bot="${next.id}">${icon("play")} ${t("playNow")}</button>
+      <img class="opphero" src="${epicHero(next.id)}" alt="" data-hide-on-error>
+      <div class="oppbody">
+        <small class="oppkick">${t("nextOpponent")}</small>
+        <h2>${tx(next.name)} <small>~${num(next.rating)}</small></h2>
+        <p>${tx(next.about)}</p>
+        <button class="btn gold" data-bot="${next.id}">${icon("play")} ${t("playNow")}</button>
+      </div>
     </div>
-    ${young ? "" : `<p class="note">${t("ratingLabel")}: <b>${num(s.rating.r)}</b></p>`}
+    ${young ? "" : `<p class="note ratingnote">${t("ratingLabel")}: <b>${num(s.rating.r)}</b></p>`}
+    <div class="mtiles two playtiles">
     <button class="playcard coachcard" data-coachplay><span class="rushicon">${icon("hint")}</span>
       <span class="grow"><b>${t("playCoachTitle")}</b><small>${t("playCoachSub")}</small></span>${icon("arrowRight")}</button>
     <button class="playcard powercard" data-power><span class="orbgem card"><img class="gp" src="art/pieces/cburnett/wQ.svg" alt=""></span>
       <span class="grow"><b>${t("powerTitle")}</b><small>${t("powerCardSub")}</small></span>${icon("arrowRight")}</button>
+    </div>
     <h2 class="sec">${t("allBots")}</h2>
     <div class="botfaces">${BOTS.map(b => `<button class="botface ${b.id === next.id ? "on" : ""} ${beaten(b) ? "won" : ""}" data-bot="${b.id}"
-      aria-label="${tx(b.name)} ~${num(b.rating)}${beaten(b) ? `, ${t("beatenWord")}` : ""}">${art(b, beaten(b) ? "lose" : "neutral")}
+      aria-label="${tx(b.name)} ~${num(b.rating)}${beaten(b) ? `, ${t("beatenWord")}` : ""}"><img class="botart" src="${epicFace(b.id)}" alt="">
       ${beaten(b) ? `<i class="tick">${icon("check")}</i>` : ""}<span>${tx(b.name)}</span><small>~${num(b.rating)}</small></button>`).join("")}</div>
     <h2 class="sec">${t("otherWays")}</h2>
     <div class="ways">
@@ -109,7 +116,7 @@ export function playBot(root: HTMLElement, bot: Bot, go: (h: string) => void, te
     root.innerHTML = `<div class="screen">
     <div class="lessonbar"><button class="iconbtn" data-back aria-label="${t("back")}">${icon("chevronLeft")}</button>
       <h1 class="grow">${testLevel ? fill(t("botTestTitle"), bot) : coachMode ? t("playCoachTitle") : tx(bot.name)}</h1></div>
-    <div class="botintro">${art(bot, "neutral")}<h2>${tx(bot.name)} <small>~${num(bot.rating)}</small></h2><p>${tx(bot.about)}</p>
+    <div class="botintro">${heroArt(bot)}<h2>${tx(bot.name)} <small>~${num(bot.rating)}</small></h2><p>${tx(bot.about)}</p>
       ${race ? `<p class="raceline">${icon("target")} ${t("raceRule").replace("{n}", num(race)).replace("{bot}", tx(bot.name))}</p>` : ""}
       ${coachMode ? `<p class="helpline">${icon("ok")} ${t("playCoachSub")}</p><p class="note">${t("coachModeNote")}</p>` : `<p class="helpline">${icon(bot.help ? "ok" : "lock")} ${t(bot.help && testLevel ? "helpTest" : bot.help ? "helpOn" : "helpOff")}</p>`}</div>
     ${special ? `<h2 class="sec">${t("oddsTitle")}</h2>
@@ -246,7 +253,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
     const caps = (by: "w" | "b") => c[by].map(p => `<span class="cp">${pieceHTML(`${by === "w" ? "b" : "w"}${p.toUpperCase()}` as PieceCode)}</span>`).join("");
     const lead = (side: "w" | "b") => { const l = side === "w" ? c.lead : -c.lead; return l > 0 ? `<span class="lead">+${num(l)}</span>` : ""; };
     const clk = (side: "w" | "b") => clock ? `<b class="clk ${clock.turn === side && clock.since !== null && !over ? "run" : ""} ${remaining(clock, side, now) < 20000 ? "low" : ""}">${fmt(remaining(clock, side, now))}</b>` : "";
-    root.querySelector("[data-top]")!.innerHTML = `<span class="av">${art(bot, over ? (lastResult === "won" ? "lose" : lastResult === "lost" ? "win" : "neutral") : "neutral")}</span>
+    root.querySelector("[data-top]")!.innerHTML = `<span class="av">${over ? art(bot, lastResult === "won" ? "lose" : lastResult === "lost" ? "win" : "neutral") : faceArt(bot)}</span>
       <div class="grow"><b>${tx(bot.name)} <small>~${num(bot.rating)}</small></b><div class="caps">${caps(them)}${lead(them)}</div></div>${clk(them)}`;
     root.querySelector("[data-bottom]")!.innerHTML = `<span class="av">${myAvatarHTML()}</span>
       <div class="grow"><b>${t("you")}</b><div class="caps">${caps(me)}${lead(me)}</div></div>${clk(me)}`;

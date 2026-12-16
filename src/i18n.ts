@@ -234,6 +234,7 @@ export const UI = {
   // openings trainer (DECISIONS #74)
   // the openings course (DECISIONS #127); Punjabi drafted, translator to check
   courseTitle: { en: "Openings", pa: "ਸ਼ੁਰੂਆਤਾਂ" },
+  topicsTitle: { en: "Learn by topic", pa: "ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸਿੱਖੋ" },   // DRAFT Gurmukhi (#151)
   courseAbout: { en: "Learn each opening step by step: why every move, how to win with it, and a whole game to checkmate. The green box shows where to go.", pa: "ਹਰ ਸ਼ੁਰੂਆਤ ਕਦਮ-ਕਦਮ ਸਿੱਖੋ: ਹਰ ਚਾਲ ਕਿਉਂ, ਇਸ ਨਾਲ ਕਿਵੇਂ ਜਿੱਤਣਾ ਹੈ, ਅਤੇ ਸ਼ਹਿ-ਮਾਤ ਤੱਕ ਪੂਰੀ ਖੇਡ। ਹਰਾ ਡੱਬਾ ਦੱਸਦਾ ਹੈ ਕਿ ਕਿੱਥੇ ਜਾਣਾ ਹੈ।" },
   courseSteps: { en: "{n} of {m} steps", pa: "{m} ਵਿੱਚੋਂ {n} ਕਦਮ" },
   courseDone: { en: "All steps done", pa: "ਸਾਰੇ ਕਦਮ ਪੂਰੇ" },
