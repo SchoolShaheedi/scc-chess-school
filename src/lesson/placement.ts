@@ -9,6 +9,7 @@ import { num, t, tx } from "../i18n";
 import { icon } from "../icons";
 import { sound } from "../sound";
 import { store } from "../store";
+import { cardHTML, levelFace } from "../ui/ccard";
 import { runExercise } from "./exercises";
 import type { Exercise } from "./types";
 import { advance, FIRST, LAST, MAX_MISSES, startPlacement } from "./placement-rules";
@@ -46,10 +47,10 @@ export function playPlacement(root: HTMLElement, go: (h: string) => void): () =>
     root.innerHTML = `<div class="screen">
       <div class="lessonbar"><button class="iconbtn" data-close aria-label="${t("close")}">${icon("chevronLeft")}</button>
         <h1 class="grow">${t("level")} ${num(lv.n)} · ${tx(lv.title)}</h1>${lives()}</div>${bar()}
-      <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
       <div class="frame"><div class="boardwrap" data-board></div></div>
-      <div class="status" data-status></div><div class="extra" data-extra></div>
-      <div class="actions"><button class="btn" data-continue disabled>${t("continue")}</button></div></div>`;
+      <div class="extra" data-extra></div>
+      ${cardHTML({ face: levelFace(lv.n), title: t("placeTitle"), status: `<div class="status" data-status></div>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+      <div class="actions pin"><button class="btn" data-continue disabled>${t("continue")}</button></div></div>`;
     const bubble = root.querySelector<HTMLElement>("[data-say]")!, btn = root.querySelector<HTMLButtonElement>("[data-continue]")!;
     board = new Board(root.querySelector("[data-board]")!, {});
     // the first wrong move is a miss and ends that puzzle: nobody gets stuck on a position they can't solve

@@ -16,6 +16,7 @@ import { checkSquare, runExercise } from "../lesson/exercises";
 import { forLook } from "../lesson/help";
 import { sound } from "../sound";
 import { store } from "../store";
+import { cardHTML } from "../ui/ccard";
 import { confetti } from "../celebrate";
 import * as P from "./progress";
 import { runGuided } from "./guided";
@@ -112,12 +113,12 @@ function ideaStep(root: HTMLElement, e: Endgame, go: Go): () => void {
   const teardown = () => { stop?.(); stop = null; board?.destroy(); board = null; };
   const render = () => {
     teardown();
-    root.innerHTML = `<div class="screen matespage">${bar(tx(e.title), `#/endgames/${e.id}`)}
+    root.innerHTML = `<div class="screen matespage cardscreen">${bar(tx(e.title), `#/endgames/${e.id}`)}
       <div class="progressdots">${list.map((_, i) => `<i class="${i < at ? "done" : i === at ? "on" : ""}"></i>`).join("")}</div>
-      <p class="status"><b>${fill(t("egIdeaOf"), { n: num(at + 1), m: num(list.length) })}</b> <span data-status></span></p>
-      <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
+      <p class="status"><b>${fill(t("egIdeaOf"), { n: num(at + 1), m: num(list.length) })}</b></p>
       <div class="frame"><div class="boardwrap" data-board></div></div>
-      <div class="actions" data-actions></div></div>`;
+      ${cardHTML({ title: tx(e.title), status: `<div class="status"><span data-status></span></div>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+      <div class="actions pin" data-actions></div></div>`;
     wireBack(root, go);
     board = new Board(root.querySelector("[data-board]")!, { coords: true });
     const bubble = root.querySelector<HTMLElement>("[data-say]")!;
@@ -148,13 +149,12 @@ function playStep(root: HTMLElement, e: Endgame, go: Go, mode: "yourself" | "tes
   const look = store.get().look, review = mode === "review", test = mode === "test", back = review ? "#/endgames/review" : `#/endgames/${e.id}`;
   // the test: no hint, no "Watch me do it", and a position the learner did not just play
   const ex = withRoom(e, test ? { ...e.ex, fen: testPosition(e) } : e.ex);
-  root.innerHTML = `<div class="screen matespage">${bar(tx(e.title), back)}
-    <div class="coach"><div class="av" data-av>${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div></div>
+  root.innerHTML = `<div class="screen matespage cardscreen">${bar(tx(e.title), back)}
     <div class="frame"><div class="boardwrap" data-board></div></div>
-    <div class="status" data-status></div>
     <div class="extra" data-extra></div>
+    ${cardHTML({ title: tx(e.title), status: `<div class="status" data-status></div>`, body: `<div class="av" data-av>${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div>` })}
     ${test ? `<p class="note">${t("egTestNote")}</p>` : ""}
-    <div class="actions">
+    <div class="actions pin">
       ${test ? "" : `<button class="btn ghost" data-hint>${icon("hint")} ${t("hint")}</button>`}
       <button class="btn ghost" data-watch hidden>${icon("play")} ${t("watchMe")}</button>
       <button class="btn" data-continue disabled>${t("continue")}</button>

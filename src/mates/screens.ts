@@ -15,6 +15,7 @@ import { isDue } from "../openings/srs";
 import { puzzleScreen } from "../puzzles/screens";
 import { sound } from "../sound";
 import { store, today } from "../store";
+import { cardHTML } from "../ui/ccard";
 import { mateFacts } from "./facts";
 import { learnerOf, plies } from "./line";
 import { draw } from "./practice";
@@ -127,13 +128,12 @@ export function runMate(root: HTMLElement, id: string, step: string, go: Go): ()
 
 /** The frame shared by See it, Watch the build-up and Do it with help. */
 function frame(root: HTMLElement, m: Mate, go: Go, key = false) {
-  root.innerHTML = `<div class="screen matespage">${bar(tx(m.name), `#/mates/${m.id}`)}
-    <p class="status" data-status></p>
-    <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
+  root.innerHTML = `<div class="screen matespage cardscreen">${bar(tx(m.name), `#/mates/${m.id}`)}
     <div class="frame"><div class="boardwrap" data-board></div></div>
+    ${cardHTML({ title: tx(m.name), status: `<p class="status" data-status></p>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
     ${key ? `<ul class="boxkey"><li><i class="best"></i>${t("matesKeyCheck")}</li><li><i class="good"></i>${t("matesKeyGuard")}</li>
       <li><i class="cross">×</i>${t("matesKeyNo")}</li><li><i class="own"></i>${t("matesKeyOwn")}</li></ul>` : ""}
-    <div class="actions" data-actions style="flex-direction:column;align-items:stretch"></div></div>`;
+    <div class="actions pin" data-actions style="flex-direction:column;align-items:stretch"></div></div>`;
   wireBack(root, go);
   const board = new Board(root.querySelector("[data-board]")!, {});
   board.setFlip(sideOf(m) === "b");
@@ -341,7 +341,7 @@ function ideaStep(root: HTMLElement, m: Mate, go: Go): () => void {
     teardown();
     ui = frame(root, m, go);
     const u = ui;
-    root.querySelector("[data-status]")!.insertAdjacentHTML("beforebegin", `<div class="progressdots">${Array.from({ length: P.IDEA_N }, (_, i) => `<i class="${i < at ? "done" : i === at ? "on" : ""}"></i>`).join("")}</div>
+    root.querySelector(".frame")!.insertAdjacentHTML("beforebegin", `<div class="progressdots">${Array.from({ length: P.IDEA_N }, (_, i) => `<i class="${i < at ? "done" : i === at ? "on" : ""}"></i>`).join("")}</div>
       <p class="status"><b>${fill(t("egIdeaOf"), { n: num(at + 1), m: num(P.IDEA_N) })}</b></p>`);
     stop = runLine(u, lines[at], true, () => {
       P.markDone(m.id, `i${at + 1}`);

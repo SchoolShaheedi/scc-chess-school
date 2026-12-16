@@ -39,6 +39,7 @@ import { ask } from "../ui/dialog";
 import type { CourseOpening } from "../content/course";
 import { ALSO_GOOD, bookNext, gradeMove, isGreatSpot, type LearnLabel, LEVELS, type Level, mateIn, myWin, pauses } from "../learnplay/learn";
 import type { Analysis, Score } from "../engine/uci";
+import { cardHTML } from "../ui/ccard";
 
 const art = (b: Bot, mood: "neutral" | "win" | "lose") => `<img class="botart" src="${b.art ?? `art/bots/${b.id}`}-${mood}.webp" alt="">`;
 /** Clean Champion (#151): the warrior's face on the player bar, its hero on the colour screen; a level boss keeps its own picture. */
@@ -194,16 +195,15 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
   const hintOk = help && variant === "none";   // Stockfish's hint knows only standard chess
   // DECISIONS #94: no coach for the 16+ look, unless they asked for one (Play vs Coach, #108)
   const lookOf = store.get().look, coached = lookOf !== "adult" || coachMode || !!learn;
-  root.innerHTML = `<div class="screen">
+  root.innerHTML = `<div class="screen cardscreen">
     <div class="lessonbar"><button class="iconbtn" data-back aria-label="${t("back")}">${icon("chevronLeft")}</button>
       <h1 class="grow">${tx(bot.name)} <small>~${num(bot.rating)}</small></h1></div>
     ${unrated ? `<p class="note vline" data-vline></p>` : ""}
-    ${learn ? `<div class="lmeter" data-lmeter role="meter" aria-label="${t("lpMeterLabel")}" aria-valuemin="0" aria-valuemax="100"></div>
-      <div class="lpstrip" data-lpstrip aria-live="polite" hidden></div>` : ""}
+    ${learn ? `<div class="lmeter" data-lmeter role="meter" aria-label="${t("lpMeterLabel")}" aria-valuemin="0" aria-valuemax="100"></div>` : ""}
     <div class="pbar" data-top></div>
     <div class="frame"><div class="boardwrap" data-board></div><div class="overcard" data-card hidden></div>${learn ? `<div class="lpause" data-lpause hidden></div>` : ""}</div>
     <div class="pbar" data-bottom></div>
-    ${coached ? `<div class="coach gcoach"><div class="av" data-cav></div><div class="bubble" data-csay aria-live="polite"></div></div>` : ""}
+    ${coached ? cardHTML({ cls: "gcoach", body: `${learn ? `<div class="lpstrip" data-lpstrip aria-live="polite" hidden></div>` : ""}<div class="av" data-cav></div><div class="bubble" data-csay aria-live="polite"></div>` }) : ""}
     ${learn ? `<div class="coachbtns"><button class="btn ghost" data-lphide>${t("lpHide")}</button></div>` : ""}
     ${coachMode ? `<div class="coachbtns"><button class="btn ghost" data-cshow>${t("coachShow")}</button><button class="btn ghost" data-cquiet>${t("coachQuiet")}</button></div>` : ""}
     <p class="gstate" data-state aria-live="polite"></p>
@@ -212,7 +212,7 @@ function game(root: HTMLElement, bot: Bot, me: "w" | "b", go: (h: string) => voi
       <button class="iconbtn" data-next aria-label="${t("moveNext")}">${icon("chevronRight")}</button></div>
     ${store.get().typeMoves ? moveFormHTML(t("gsKeysPlay")) : ""}
     <div class="extra" data-extra></div>
-    <div class="actions" data-acts>
+    <div class="actions pin" data-acts>
       ${help ? `<button class="btn ghost" data-undo>${icon("again")} ${t("takeback")}</button>` : ""}
       ${hintOk && !testLevel && !learn ? `<button class="btn ghost" data-hint>${icon("hint")} ${t("hint")}</button>` : ""}
       <button class="btn ghost" data-resign>${t("resign")}</button>

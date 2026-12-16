@@ -9,6 +9,7 @@ import { num, t, tx } from "../i18n";
 import { icon } from "../icons";
 import { runExercise } from "../lesson/exercises";
 import { sound } from "../sound";
+import { cardHTML } from "../ui/ccard";
 import { store, today } from "../store";
 import { tabbar } from "../tabbar";
 import { dailyPuzzle, raceShort, raceStart, raceTarget, rushNext, rushPool } from "./pick";
@@ -85,11 +86,11 @@ export function puzzleHub(root: HTMLElement, level: number, go: Go) {
 
 /** Shared frame for one puzzle on screen. */
 export function puzzleScreen(root: HTMLElement, title: string, right: string) {
-  root.innerHTML = `<div class="screen">${bar(title, right)}
-    <div class="coach"><div class="bubble" data-say aria-live="polite"></div></div>
+  root.innerHTML = `<div class="screen cardscreen">${bar(title, right)}
     <div class="frame"><div class="boardwrap" data-board></div></div>
-    <div class="status" data-status></div><div class="extra" data-extra></div>
-    <div class="actions" data-actions></div></div>`;
+    <div class="extra" data-extra></div>
+    ${cardHTML({ title_html: `<b class="ctitle">${title}</b>`, status: `<div class="status" data-status></div>`, body: `<div class="bubble" data-say aria-live="polite"></div>` })}
+    <div class="actions pin" data-actions></div></div>`;
   const bubble = root.querySelector<HTMLElement>("[data-say]")!;
   return {
     board: new Board(root.querySelector("[data-board]")!, {}),

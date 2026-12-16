@@ -14,6 +14,7 @@ import { idOf, puzzleById } from "../puzzles/index";
 import { devHost, store } from "../store";
 import { account, syncConfigured } from "../sync";
 import { sound } from "../sound";
+import { cardHTML, levelFace } from "../ui/ccard";
 import { runExercise } from "./exercises";
 import { finalStars, forLook } from "./help";
 import type { Diagram, Exercise, Lesson, Text } from "./types";
@@ -80,9 +81,9 @@ export function playLesson(root: HTMLElement, lesson: Lesson, go: (hash: string)
       <h1 class="grow">${num(lesson.id)} · ${tx(lesson.title)}</h1><small>${t(STEPS[Math.min(stepIndex(), 3)])}</small></div>
     <div class="segbar" role="progressbar" aria-label="${t("lesson")}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${stepIndex()}">
       ${STEPS.map((_, i) => `<i class="${i < stepIndex() ? "done" : i === stepIndex() ? "on" : ""}"></i>`).join("")}</div>
-    <div class="lessonhead">
-      ${lesson.status === "draft" && devHost() ? `<span class="draft">${t("draft")}</span>` : ""}<p>${tx(lesson.goal)}</p>
-    </div>`;
+    ${lesson.status === "draft" && devHost() ? `<div class="lessonhead"><span class="draft">${t("draft")}</span></div>` : ""}`;
+  // layout B (DECISIONS #154): the lesson's goal is the coach card's bold title; the coach is the level's hero
+  const face = levelFace(LEVELS.find(l => l.lessons.some(x => x.id === lesson.id))?.n ?? 1);
 
   let demoTimer = 0;
   function teardown() { clearTimeout(demoTimer); stopVoice(); cleanup?.(); cleanup = null; board?.destroy(); board = null; }
@@ -92,11 +93,11 @@ export function playLesson(root: HTMLElement, lesson: Lesson, go: (hash: string)
     const look = store.get().look;
     if (phase.k === "learn") {
       const at = phase.i, s = slides[at], last = at === slides.length - 1;
-      root.innerHTML = `<div class="screen">${head()}
-        <p class="slidetext">${tx(s.text)}<button class="speak" data-speak aria-label="${t("listen")}">${icon("sound")}</button></p>
-        <div class="frame"><div class="boardwrap" data-board></div></div>
+      root.innerHTML = `<div class="screen cardscreen">${head()}
         <div class="progressdots">${slides.map((_, i) => `<i class="${i < at ? "done" : i === at ? "on" : ""}"></i>`).join("")}</div>
-        <div class="actions">
+        <div class="frame"><div class="boardwrap" data-board></div></div>
+        ${cardHTML({ face, title: tx(lesson.goal), body: `<p class="slidetext">${tx(s.text)}<button class="speak" data-speak aria-label="${t("listen")}">${icon("sound")}</button></p>` })}
+        <div class="actions pin">
           ${phase.i > 0 ? `<button class="btn ghost" data-prev>${t("back")}</button>` : ""}
           <button class="btn ghost" data-replay hidden>${icon("again")} ${t("watchAgain")}</button>
           <button class="btn" data-next>${last ? `${t("stepTry")} ${icon("arrowRight")}` : t("next")}</button>
@@ -156,13 +157,13 @@ export function playLesson(root: HTMLElement, lesson: Lesson, go: (hash: string)
       const ex = forLook(phase.k === "try" ? tryEx : phase.k === "practise" ? practise[phase.i] : challenge[ci], look);
       const list = phase.k === "practise" ? practise : phase.k === "challenge" ? challenge : null;
       const at = phase.k === "practise" ? phase.i : ci;
-      root.innerHTML = `<div class="screen">${head()}
-        <div class="coach"><div class="av" data-av>${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div></div>
-        <div class="frame"><div class="boardwrap" data-board></div></div>
-        <div class="status" data-status></div>
-        <div class="extra" data-extra></div>
+      root.innerHTML = `<div class="screen cardscreen">${head()}
         ${list && list.length > 1 ? `<div class="progressdots">${list.map((_, i) => `<i class="${i < at ? "done" : i === at ? "on" : ""}"></i>`).join("")}</div>` : ""}
-        <div class="actions">
+        <div class="frame"><div class="boardwrap" data-board></div></div>
+        <div class="extra" data-extra></div>
+        ${cardHTML({ face, title: tx(lesson.goal), status: `<div class="status" data-status></div>`,
+          body: `<div class="av" data-av>${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div>` })}
+        <div class="actions pin">
           ${ex.hint ? `<button class="btn ghost" data-hint>${icon("hint")} ${t("hint")}</button>` : ""}
           <button class="btn ghost" data-watch hidden>${icon("play")} ${t("watchMe")}</button>
           <button class="btn ghost" data-skip hidden>${icon("arrowRight")} ${t("skipFor")}</button>

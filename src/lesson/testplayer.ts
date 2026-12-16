@@ -6,6 +6,7 @@ import { coachHTML } from "../coach";
 import { allLessons, expand } from "../content/levels";
 import { num, t, tx, UI } from "../i18n";
 import { sound } from "../sound";
+import { cardHTML, levelFace } from "../ui/ccard";
 import { icon } from "../icons";
 import { idOf, puzzleById } from "../puzzles/index";
 import { store } from "../store";
@@ -44,11 +45,12 @@ export function playTest(root: HTMLElement, level: Level, go: (hash: string) => 
   function next() {
     teardown(); i++;
     if (i >= total) return finish();
-    root.innerHTML = `<div class="screen">${head()}
-      <div class="coach"><div class="av">${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div></div>
+    root.innerHTML = `<div class="screen cardscreen">${head()}
       <div class="frame"><div class="boardwrap" data-board></div></div>
-      <div class="status" data-status></div><div class="extra" data-extra></div>
-      <div class="actions"><button class="btn ghost" data-skip hidden>${icon("arrowRight")} ${t("skipFor")}</button>
+      <div class="extra" data-extra></div>
+      ${cardHTML({ face: levelFace(level.n), title: `${t("levelTest")} · ${t("level")} ${num(level.n)}`, status: `<div class="status" data-status></div>`,
+        body: `<div class="av">${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div>` })}
+      <div class="actions pin"><button class="btn ghost" data-skip hidden>${icon("arrowRight")} ${t("skipFor")}</button>
         <button class="btn" data-continue disabled>${t("continue")}</button></div></div>`;
     const bubble = root.querySelector<HTMLElement>("[data-say]")!, btn = root.querySelector<HTMLButtonElement>("[data-continue]")!;
     const skipBtn = root.querySelector<HTMLButtonElement>("[data-skip]")!;
