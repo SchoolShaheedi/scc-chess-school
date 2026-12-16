@@ -44,6 +44,9 @@ export interface Interaction {
   onSelect?(s: Square | null): void;
 }
 
+/** How long a piece takes to slide to its square (DECISIONS #110 220ms → #140 550ms, kept; #153 eased, lifted, survives re-draws). */
+const SLIDE_MS = 550;
+
 export class Board {
   readonly el: HTMLElement;
   private grid: HTMLElement;
@@ -62,6 +65,11 @@ export class Board {
   private drawn: { arrows: [Square, Square][]; circles: Square[] } = { arrows: [], circles: [] };
   private rightFrom: Square | null = null;
   private told: Square | null = null;
+  /** Pieces sliding right now (#153). Kept so a re-draw during the slide (a mark, a coach line, the bot's reply)
+   *  carries on from where the slide was instead of making the piece jump to its square. */
+  private slides: { to: Square; dx: number; dy: number; t0: number }[] = [];
+  /** The last move the learner DRAGGED: the piece is already under the finger, so it must not slide in again. */
+  private dragged: { from: Square; to: Square; at: number } | null = null;
   /** A game board (DECISIONS #115): it follows the confirm-move and legal-dots settings; other boards (lessons) don't. */
   private game = false;
   /** A move waiting for ✓ (confirm each move): drawn as played, not yet sent. */
@@ -112,7 +120,17 @@ export class Board {
     this.pos = pos; this.marks = marks; this.selected = null; this.clearPending();
     if (animate) this.drawn = { arrows: [], circles: [] };   // a move played clears what was drawn
     this.render();
-    if (animate) this.slide(animate[0], animate[1]);
+    if (animate) {
+      const [from, to] = animate, dr = this.dragged; this.dragged = null;
+      const byHand = dr && dr.from === from && dr.to === to && performance.now() - dr.at < 1500;
+      if (!byHand) this.slide(from, to);
+      // castling: the rook slides too (a king moving two files is always a castle)
+      const pc = pos[to];
+      if (pc?.[1] === "K" && Math.abs(fileOf(from) - fileOf(to)) === 2) {
+        const r = to[1], kside = fileOf(to) > fileOf(from);
+        this.slide((kside ? "h" : "a") + r, (kside ? "f" : "d") + r);
+      }
+    }
   }
   mark(marks: Marks) { this.marks = { ...this.marks, ...marks }; this.render(); }
 
@@ -166,6 +184,7 @@ export class Board {
       return `<div class="${cls}" data-sq="${s}" role="button" tabindex="${s === this.cursor ? 0 : -1}" aria-label="${label}${box ? ", " + t(`box_${box}` as "box_best") : ""}">${boxEl}${star}${name}${m.decor?.[s] ?? ""}${p ? pieceHTML(p) : m.ghost?.sq === s ? `<span class="ghostpc" aria-hidden="true">${pieceHTML(m.ghost.piece)}</span>` : ""}${co}${badge ? badgeHTML(badge) : ""}</div>`;
     }).join("");
     this.drawArrows();
+    this.runSlides();
     if (this.selected !== this.told) { this.told = this.selected; this.io.onSelect?.(this.selected); }
   }
 
@@ -202,17 +221,28 @@ export class Board {
     this.render();
   }
 
-  /** FLIP animation: the piece is drawn at its new square, then slid in from the old one. */
+  /** FLIP animation: the piece is drawn at its new square, then slid in from the old one (#110, #140, smoother #153). */
   private slide(from: Square, to: Square) {
     const a = this.cell(from)?.getBoundingClientRect(), b = this.cell(to)?.getBoundingClientRect();
-    const pc = this.cell(to)?.querySelector<HTMLElement>(".pc");
-    if (!a || !b || !pc || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    pc.style.transition = "none";
-    pc.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px)`;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      pc.style.transition = "transform 550ms cubic-bezier(.45,0,.25,1)";   // DECISIONS #110 (was 220ms, too quick), slower again #140: 350 → 550ms
-      pc.style.transform = "";
-    }));
+    if (!a || !b || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    this.slides = this.slides.filter(x => x.to !== to);
+    this.slides.push({ to, dx: a.left - b.left, dy: a.top - b.top, t0: performance.now() });
+    this.runSlides();
+  }
+  /** (Re)start every slide still running, at the point it had reached: the Web Animations API, so it runs on the
+   *  compositor (smooth even while the engine is thinking), and the moving piece is lifted above the others. */
+  private runSlides() {
+    const now = performance.now();
+    this.slides = this.slides.filter(x => now - x.t0 < SLIDE_MS);
+    for (const x of this.slides) {
+      const pc = this.cell(x.to)?.querySelector<HTMLElement>(".pc");
+      if (!pc || typeof pc.animate !== "function") continue;
+      const anim = pc.animate([{ transform: `translate(${x.dx}px, ${x.dy}px) scale(1.06)`, filter: "drop-shadow(0 8px 6px rgba(0,0,0,.28))", zIndex: 5, offset: 0 },
+        { transform: `translate(${x.dx * 0.5}px, ${x.dy * 0.5}px) scale(1.1)`, filter: "drop-shadow(0 10px 8px rgba(0,0,0,.25))", zIndex: 5, offset: 0.5 },
+        { transform: "none", filter: "drop-shadow(0 1.5px 1px rgba(0,0,0,.18))", zIndex: 5, offset: 1 }],
+        { duration: SLIDE_MS, easing: "cubic-bezier(.4,0,.2,1)" });
+      anim.currentTime = now - x.t0;   // carry on from where it was
+    }
   }
 
   private squareAt(x: number, y: number): Square | null {
@@ -382,7 +412,7 @@ export class Board {
     if (!d.moved) { if (d.wasSelected) { this.selected = null; this.render(); } return; } // a tap: stays selected for tap-tap
     const to = this.squareAt(e.clientX, e.clientY);
     this.selected = null; this.render();
-    if (to && to !== d.from) this.request(d.from, to);
+    if (to && to !== d.from) { this.dragged = { from: d.from, to, at: performance.now() }; this.request(d.from, to); }
   };
 }
 
