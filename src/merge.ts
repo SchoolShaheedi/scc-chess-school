@@ -6,11 +6,11 @@ import { mergeCard } from "./openings/srs";
 /** What is saved to an account: progress only. Look, language, pieces and coach stay per device. */
 export type Saved = Pick<State, "xp" | "streak" | "lessons"> & { tests?: State["tests"]; placed?: number; daily?: State["daily"]; rushBest?: number; rep?: State["rep"]; active?: string[]; goal?: State["goal"]; stats?: State["stats"]; rating?: State["rating"]; missed?: State["missed"];
   prating?: State["prating"]; hist?: State["hist"]; themeStats?: State["themeStats"]; results?: State["results"]; puzzlesByDay?: State["puzzlesByDay"];
-  unlocked?: string[]; freezes?: number; heroes?: string[]; boss?: Record<string, number>; heroAvatar?: string; soloPath?: number[]; survivalBest?: number; calcBest?: number[]; visionBest?: Record<string, number>; ladder?: State["ladder"]; masterBest?: Record<string, number>; mates?: State["mates"]; resetAt?: string };
+  unlocked?: string[]; freezes?: number; heroes?: string[]; boss?: Record<string, number>; heroAvatar?: string; soloPath?: number[]; survivalBest?: number; calcBest?: number[]; visionBest?: Record<string, number>; ladder?: State["ladder"]; masterBest?: Record<string, number>; mates?: State["mates"]; endgames?: State["endgames"]; resetAt?: string };
 
 export const savable = (s: Readonly<State>): Saved => ({ xp: s.xp, streak: s.streak, lessons: s.lessons, tests: s.tests, placed: s.placed, daily: s.daily, rushBest: s.rushBest, rep: s.rep, active: s.active, goal: s.goal, stats: s.stats, rating: s.rating, missed: s.missed,
   prating: s.prating, hist: s.hist, themeStats: s.themeStats, results: s.results, puzzlesByDay: s.puzzlesByDay,
-  unlocked: s.unlocked, freezes: s.freezes, heroes: s.heroes, boss: s.boss, heroAvatar: s.heroAvatar, soloPath: s.soloPath, survivalBest: s.survivalBest, calcBest: s.calcBest, visionBest: s.visionBest, ladder: s.ladder, masterBest: s.masterBest, mates: s.mates, resetAt: s.resetAt });
+  unlocked: s.unlocked, freezes: s.freezes, heroes: s.heroes, boss: s.boss, heroAvatar: s.heroAvatar, soloPath: s.soloPath, survivalBest: s.survivalBest, calcBest: s.calcBest, visionBest: s.visionBest, ladder: s.ladder, masterBest: s.masterBest, mates: s.mates, endgames: s.endgames, resetAt: s.resetAt });
 
 const NO_GOAL = { date: "", n: 0 }, NO_STATS: State["stats"] = { botWins: {}, games: 0, dailies: 0, reviews: 0 };
 function mergeGoal(a: State["goal"] = NO_GOAL, b: State["goal"] = NO_GOAL): State["goal"] {
@@ -81,6 +81,8 @@ export function merge(a: Saved, b: Saved): Saved {
     masterBest: maxScores(a.masterBest, b.masterBest),
     // Learn all the checkmates (#137): a step done on either device stays done; each review card: the one further along wins
     mates: mergeMates(a.mates, b.mates),
+    // Learn all the endgames (#148): the same rule as the checkmates
+    endgames: mergeMates(a.endgames, b.endgames),
     goal: mergeGoal(a.goal, b.goal), stats: mergeStats(a.stats, b.stats),
     // the rating that has seen more results is the better estimate; banked puzzles: the card further along wins
     rating: (a.rating?.n ?? 0) >= (b.rating?.n ?? 0) ? a.rating ?? { r: 400, n: 0 } : b.rating!,

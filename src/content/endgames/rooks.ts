@@ -1,0 +1,116 @@
+// Learn all the endgames (DECISIONS #148): the rook endings group. Each entry has the Endgame ladder's shape (2-3 slides and an
+// "engineVs" position) and is proved by Stockfish in test/endgames.test.ts (ENDGAME_PROOF=1). ALL TEXT DRAFT.
+import { fromLadder, type Endgame } from "./kit";
+
+export const D = 14;   // both sides at depth 14, as the ladder and its proofs
+
+export const EG_ROOKS: Endgame[] = [
+  {
+    id: "rook-cut-off", group: "rooks", claim: "win",
+    title: { en: "Cut the king off", pa: "ਬਾਦਸ਼ਾਹ ਨੂੰ ਕੱਟ ਦਿਓ" },
+    about: { en: "Put your rook on a file their king cannot cross.", pa: "ਆਪਣਾ ਹਾਥੀ ਉਸ ਖੜ੍ਹੀ ਕਤਾਰ 'ਤੇ ਰੱਖੋ ਜਿਸ ਨੂੰ ਉਨ੍ਹਾਂ ਦਾ ਬਾਦਸ਼ਾਹ ਲੰਘ ਨਹੀਂ ਸਕਦਾ।" },
+    goal: { en: "Win a rook and pawn ending by cutting their king off.", pa: "ਉਨ੍ਹਾਂ ਦੇ ਬਾਦਸ਼ਾਹ ਨੂੰ ਕੱਟ ਕੇ ਹਾਥੀ ਅਤੇ ਪਿਆਦੇ ਦੀ ਅੰਤਲੀ ਖੇਡ ਜਿੱਤੋ।" },
+    learn: [
+      { text: { en: "Your rook stands on the g-file. Their king is on the h-file, so it cannot step across to your pawn on the a-file. That is called cutting the king off.", pa: "ਤੁਹਾਡਾ ਹਾਥੀ g ਖੜ੍ਹੀ ਕਤਾਰ 'ਤੇ ਹੈ। ਉਨ੍ਹਾਂ ਦਾ ਬਾਦਸ਼ਾਹ h ਖੜ੍ਹੀ ਕਤਾਰ 'ਤੇ ਹੈ, ਇਸ ਲਈ ਉਹ ਟੱਪ ਕੇ a ਖੜ੍ਹੀ ਕਤਾਰ ਦੇ ਤੁਹਾਡੇ ਪਿਆਦੇ ਕੋਲ ਨਹੀਂ ਆ ਸਕਦਾ। ਇਸ ਨੂੰ ਬਾਦਸ਼ਾਹ ਕੱਟਣਾ ਕਹਿੰਦੇ ਹਨ।" },
+        board: { fen: "8/7k/8/P7/1K6/8/r7/6R1 w - - 0 1", highlights: ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"] } },
+      { text: { en: "Now your king and pawn walk up the board in peace. Keep the rook on the g-file, and when their rook checks, hide your king from the checks.", pa: "ਹੁਣ ਤੁਹਾਡਾ ਬਾਦਸ਼ਾਹ ਅਤੇ ਪਿਆਦਾ ਚੈਨ ਨਾਲ ਅੱਗੇ ਵਧਦੇ ਹਨ। ਹਾਥੀ ਨੂੰ g ਖੜ੍ਹੀ ਕਤਾਰ 'ਤੇ ਰੱਖੋ, ਅਤੇ ਜਦੋਂ ਉਨ੍ਹਾਂ ਦਾ ਹਾਥੀ ਸ਼ਹਿ ਦੇਵੇ, ਆਪਣਾ ਬਾਦਸ਼ਾਹ ਸ਼ਹਿਆਂ ਤੋਂ ਛੁਪਾ ਲਓ।" },
+        board: { fen: "8/7k/8/P7/1K6/8/r7/6R1 w - - 0 1", arrows: [["b4", "b5"], ["a5", "a6"]] } },
+    ],
+    ex: { kind: "engineVs", fen: "8/7k/8/P7/1K6/8/r7/6R1 w - - 0 1", goal: "queen", maxMoves: 20, depth: D,
+      prompt: { en: "Win: queen the pawn. Keep their king cut off on the g-file.", pa: "ਜਿੱਤੋ: ਪਿਆਦੇ ਨੂੰ ਰਾਣੀ ਬਣਾਓ। ਉਨ੍ਹਾਂ ਦੇ ਬਾਦਸ਼ਾਹ ਨੂੰ g ਖੜ੍ਹੀ ਕਤਾਰ 'ਤੇ ਕੱਟ ਕੇ ਰੱਖੋ।" },
+      hint: { en: "Leave the rook on the g-file, and walk your king up (Kb5).", pa: "ਹਾਥੀ ਨੂੰ g ਖੜ੍ਹੀ ਕਤਾਰ 'ਤੇ ਰਹਿਣ ਦਿਓ, ਅਤੇ ਆਪਣੇ ਬਾਦਸ਼ਾਹ ਨੂੰ ਅੱਗੇ ਲੈ ਜਾਓ (Kb5)।" } },
+  },
+  fromLadder("lucena", "rooks", { en: "The key winning method with rook and pawn: build a bridge.", pa: "ਹਾਥੀ ਅਤੇ ਪਿਆਦੇ ਨਾਲ ਜਿੱਤਣ ਦਾ ਮੁੱਖ ਤਰੀਕਾ: ਪੁਲ ਬਣਾਓ।" }),
+  fromLadder("philidor", "rooks", { en: "The key drawing method: keep your rook on the third rank.", pa: "ਬਰਾਬਰੀ ਦਾ ਮੁੱਖ ਤਰੀਕਾ: ਆਪਣੇ ਹਾਥੀ ਨੂੰ ਤੀਜੀ ਲੇਟਵੀਂ ਕਤਾਰ 'ਤੇ ਰੱਖੋ।" }),
+  fromLadder("vancura", "rooks", { en: "Against a rook pawn, attack it from the side.", pa: "ਕਿਨਾਰੇ ਵਾਲੇ ਪਿਆਦੇ ਦੇ ਵਿਰੁੱਧ, ਉਸ 'ਤੇ ਪਾਸਿਓਂ ਹਮਲਾ ਕਰੋ।" }),
+  {
+    id: "rook-short-side", group: "rooks", claim: "draw",
+    title: { en: "The short-side defence", pa: "ਛੋਟੇ ਪਾਸੇ ਦਾ ਬਚਾਅ" },
+    about: { en: "Keep your king on the short side and check from far away on the long side.", pa: "ਆਪਣਾ ਬਾਦਸ਼ਾਹ ਛੋਟੇ ਪਾਸੇ ਰੱਖੋ ਅਤੇ ਲੰਮੇ ਪਾਸੇ ਤੋਂ ਦੂਰੋਂ ਸ਼ਹਿ ਦਿਓ।" },
+    goal: { en: "Draw by checking the king from the long side.", pa: "ਲੰਮੇ ਪਾਸੇ ਤੋਂ ਬਾਦਸ਼ਾਹ ਨੂੰ ਸ਼ਹਿ ਦੇ ਕੇ ਬਰਾਬਰੀ ਬਚਾਓ।" },
+    learn: [
+      { text: { en: "You are Black. Their pawn is on the c-file. Your king is on the b-file, the short side, with only the a-file behind it. All the other files are the long side.", pa: "ਤੁਸੀਂ ਕਾਲੇ ਹੋ। ਉਨ੍ਹਾਂ ਦਾ ਪਿਆਦਾ c ਖੜ੍ਹੀ ਕਤਾਰ 'ਤੇ ਹੈ। ਤੁਹਾਡਾ ਬਾਦਸ਼ਾਹ b ਖੜ੍ਹੀ ਕਤਾਰ 'ਤੇ, ਛੋਟੇ ਪਾਸੇ ਹੈ, ਜਿਸ ਦੇ ਪਿੱਛੇ ਸਿਰਫ਼ a ਖੜ੍ਹੀ ਕਤਾਰ ਹੈ। ਬਾਕੀ ਸਾਰੀਆਂ ਖੜ੍ਹੀਆਂ ਕਤਾਰਾਂ ਲੰਮਾ ਪਾਸਾ ਹਨ।" },
+        board: { fen: "1k6/8/2PK4/8/8/8/7r/4R3 b - - 0 1", flip: true, highlights: ["a8", "b8", "h2"] } },
+      { text: { en: "Put your rook far away on the long side and keep checking along the rank. Their king has no cover, and your king stays safe on the short side.", pa: "ਆਪਣਾ ਹਾਥੀ ਲੰਮੇ ਪਾਸੇ ਦੂਰ ਰੱਖੋ ਅਤੇ ਲੇਟਵੀਂ ਕਤਾਰ ਵਿੱਚ ਸ਼ਹਿ ਦਿੰਦੇ ਰਹੋ। ਉਨ੍ਹਾਂ ਦੇ ਬਾਦਸ਼ਾਹ ਨੂੰ ਕੋਈ ਓਟ ਨਹੀਂ ਮਿਲਦੀ, ਅਤੇ ਤੁਹਾਡਾ ਬਾਦਸ਼ਾਹ ਛੋਟੇ ਪਾਸੇ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦਾ ਹੈ।" },
+        board: { fen: "1k6/8/2PK4/8/8/8/7r/4R3 b - - 0 1", flip: true, arrows: [["h2", "h6"]] } },
+    ],
+    ex: { kind: "engineVs", fen: "1k6/8/2PK4/8/8/8/7r/4R3 b - - 0 1", goal: "hold", maxMoves: 10, depth: D,
+      prompt: { en: "Hold the draw: do not step your king away from the short side.", pa: "ਬਰਾਬਰੀ ਬਚਾਓ: ਆਪਣਾ ਬਾਦਸ਼ਾਹ ਛੋਟੇ ਪਾਸੇ ਤੋਂ ਦੂਰ ਨਾ ਕਰੋ।" },
+      hint: { en: "Check from far away on the long side (Rh6+).", pa: "ਲੰਮੇ ਪਾਸੇ ਤੋਂ ਦੂਰੋਂ ਸ਼ਹਿ ਦਿਓ (Rh6+)।" } },
+  },
+  {
+    id: "rook-behind-pawn", group: "rooks", claim: "win",
+    title: { en: "Rook behind the passed pawn", pa: "ਲੰਘੇ ਪਿਆਦੇ ਦੇ ਪਿੱਛੇ ਹਾਥੀ" },
+    about: { en: "Tarrasch's rule: put your rook behind the passed pawn.", pa: "ਤਾਰਾਸ਼ ਦਾ ਨਿਯਮ: ਆਪਣਾ ਹਾਥੀ ਲੰਘੇ ਹੋਏ ਪਿਆਦੇ ਦੇ ਪਿੱਛੇ ਰੱਖੋ।" },
+    goal: { en: "Win by keeping your rook behind your pawn.", pa: "ਹਾਥੀ ਨੂੰ ਆਪਣੇ ਪਿਆਦੇ ਦੇ ਪਿੱਛੇ ਰੱਖ ਕੇ ਜਿੱਤੋ।" },
+    learn: [
+      { text: { en: "Tarrasch's rule: rooks belong behind passed pawns. Your rook on a1 is behind your pawn on a5, and it covers the pawn all the way to the end.", pa: "ਤਾਰਾਸ਼ ਦਾ ਨਿਯਮ: ਹਾਥੀ ਲੰਘੇ ਹੋਏ ਪਿਆਦਿਆਂ ਦੇ ਪਿੱਛੇ ਚੰਗਾ ਹੁੰਦਾ ਹੈ। ਤੁਹਾਡਾ ਹਾਥੀ a1 'ਤੇ ਤੁਹਾਡੇ a5 ਦੇ ਪਿਆਦੇ ਦੇ ਪਿੱਛੇ ਹੈ, ਅਤੇ ਅਖੀਰ ਤੱਕ ਪਿਆਦੇ ਦੀ ਰਾਖੀ ਕਰਦਾ ਹੈ।" },
+        board: { fen: "r7/5k2/8/P1K5/8/8/8/R7 w - - 0 1", highlights: ["a1", "a5"] } },
+      { text: { en: "Their rook in front of the pawn has to just stand there, and every step of the pawn takes squares from it. Bring your king up, and the pawn walks on.", pa: "ਪਿਆਦੇ ਦੇ ਅੱਗੇ ਉਨ੍ਹਾਂ ਦੇ ਹਾਥੀ ਨੂੰ ਬੱਸ ਖੜ੍ਹੇ ਰਹਿਣਾ ਪੈਂਦਾ ਹੈ, ਅਤੇ ਪਿਆਦੇ ਦੇ ਹਰ ਕਦਮ ਨਾਲ ਉਸ ਦੇ ਖਾਨੇ ਘਟਦੇ ਹਨ। ਆਪਣਾ ਬਾਦਸ਼ਾਹ ਅੱਗੇ ਲਿਆਓ, ਅਤੇ ਪਿਆਦਾ ਅੱਗੇ ਤੁਰਦਾ ਰਹਿੰਦਾ ਹੈ।" },
+        board: { fen: "r7/5k2/8/P1K5/8/8/8/R7 w - - 0 1", arrows: [["c5", "b6"], ["a5", "a6"]] } },
+    ],
+    ex: { kind: "engineVs", fen: "r7/5k2/8/P1K5/8/8/8/R7 w - - 0 1", goal: "queen", maxMoves: 9, depth: D,
+      prompt: { en: "Win: queen the pawn. Keep your rook behind it.", pa: "ਜਿੱਤੋ: ਪਿਆਦੇ ਨੂੰ ਰਾਣੀ ਬਣਾਓ। ਹਾਥੀ ਨੂੰ ਉਸ ਦੇ ਪਿੱਛੇ ਰੱਖੋ।" },
+      hint: { en: "Leave the rook on a1, and walk your king up (Kc6 or Kb6).", pa: "ਹਾਥੀ ਨੂੰ a1 'ਤੇ ਰਹਿਣ ਦਿਓ, ਅਤੇ ਆਪਣੇ ਬਾਦਸ਼ਾਹ ਨੂੰ ਅੱਗੇ ਲੈ ਜਾਓ (Kc6 ਜਾਂ Kb6)।" } },
+  },
+  {
+    id: "rook-v-pawn-close", group: "rooks", claim: "draw",
+    title: { en: "Rook against a pawn: the king is close", pa: "ਹਾਥੀ ਬਨਾਮ ਪਿਆਦਾ: ਬਾਦਸ਼ਾਹ ਨੇੜੇ" },
+    about: { en: "A pawn with its king beside it can hold a draw against a rook.", pa: "ਆਪਣੇ ਬਾਦਸ਼ਾਹ ਨੂੰ ਕੋਲ ਰੱਖਣ ਵਾਲਾ ਪਿਆਦਾ ਹਾਥੀ ਵਿਰੁੱਧ ਬਰਾਬਰੀ ਬਚਾ ਸਕਦਾ ਹੈ।" },
+    goal: { en: "Hold a draw with a pawn and king against a rook.", pa: "ਪਿਆਦੇ ਅਤੇ ਬਾਦਸ਼ਾਹ ਨਾਲ ਹਾਥੀ ਵਿਰੁੱਧ ਬਰਾਬਰੀ ਬਚਾਓ।" },
+    learn: [
+      { text: { en: "Now you have the pawn, and a rook looks much stronger. But your king stands right beside the pawn, and their king is far away. That makes it a draw.", pa: "ਹੁਣ ਪਿਆਦਾ ਤੁਹਾਡੇ ਕੋਲ ਹੈ, ਅਤੇ ਹਾਥੀ ਬਹੁਤ ਤਾਕਤਵਰ ਲੱਗਦਾ ਹੈ। ਪਰ ਤੁਹਾਡਾ ਬਾਦਸ਼ਾਹ ਪਿਆਦੇ ਦੇ ਬਿਲਕੁਲ ਕੋਲ ਹੈ, ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਬਾਦਸ਼ਾਹ ਦੂਰ ਹੈ। ਇਸ ਨਾਲ ਖੇਡ ਬਰਾਬਰ ਹੋ ਜਾਂਦੀ ਹੈ।" },
+        board: { fen: "8/8/8/8/6K1/2p5/1k6/6R1 b - - 0 1", flip: true, highlights: ["b2", "c3"] } },
+      { text: { en: "Keep your king next to the pawn so the pawn is always guarded. If your king walks away, the rook takes the pawn. Stay close, and push the pawn only when it is safe.", pa: "ਆਪਣਾ ਬਾਦਸ਼ਾਹ ਪਿਆਦੇ ਦੇ ਕੋਲ ਰੱਖੋ ਤਾਂ ਜੋ ਪਿਆਦੇ ਦੀ ਰਾਖੀ ਹਮੇਸ਼ਾ ਬਣੀ ਰਹੇ। ਜੇ ਬਾਦਸ਼ਾਹ ਦੂਰ ਚਲਾ ਜਾਵੇ, ਹਾਥੀ ਪਿਆਦੇ ਨੂੰ ਮਾਰ ਲੈਂਦਾ ਹੈ। ਨੇੜੇ ਰਹੋ, ਅਤੇ ਪਿਆਦਾ ਉਦੋਂ ਹੀ ਧੱਕੋ ਜਦੋਂ ਸੁਰੱਖਿਅਤ ਹੋਵੇ।" },
+        board: { fen: "8/8/8/8/6K1/2p5/1k6/6R1 b - - 0 1", flip: true, arrows: [["b2", "c2"]] } },
+    ],
+    ex: { kind: "engineVs", fen: "8/8/8/8/6K1/2p5/1k6/6R1 b - - 0 1", goal: "hold", maxMoves: 10, depth: D,
+      prompt: { en: "Hold the draw: do not let the rook win your pawn.", pa: "ਬਰਾਬਰੀ ਬਚਾਓ: ਹਾਥੀ ਨੂੰ ਆਪਣਾ ਪਿਆਦਾ ਨਾ ਜਿੱਤਣ ਦਿਓ।" },
+      hint: { en: "Keep your king beside the pawn (Kc2).", pa: "ਆਪਣਾ ਬਾਦਸ਼ਾਹ ਪਿਆਦੇ ਦੇ ਕੋਲ ਰੱਖੋ (Kc2)।" } },
+  },
+  {
+    id: "rook-v-pawn-far", group: "rooks", claim: "win",
+    title: { en: "Rook against a pawn: the king is far", pa: "ਹਾਥੀ ਬਨਾਮ ਪਿਆਦਾ: ਬਾਦਸ਼ਾਹ ਦੂਰ" },
+    about: { en: "When their king is far from its pawn, the rook alone wins it.", pa: "ਜਦੋਂ ਉਨ੍ਹਾਂ ਦਾ ਬਾਦਸ਼ਾਹ ਪਿਆਦੇ ਤੋਂ ਦੂਰ ਹੋਵੇ, ਇਕੱਲਾ ਹਾਥੀ ਪਿਆਦਾ ਜਿੱਤ ਲੈਂਦਾ ਹੈ।" },
+    goal: { en: "Stop the pawn with your rook and win it.", pa: "ਹਾਥੀ ਨਾਲ ਪਿਆਦੇ ਨੂੰ ਰੋਕੋ ਅਤੇ ਉਸ ਨੂੰ ਜਿੱਤੋ।" },
+    learn: [
+      { text: { en: "Their pawn is one step from queening, but their king is far away and cannot help. Your rook is strong enough to stop it alone.", pa: "ਉਨ੍ਹਾਂ ਦਾ ਪਿਆਦਾ ਰਾਣੀ ਬਣਨ ਤੋਂ ਇੱਕ ਕਦਮ ਦੂਰ ਹੈ, ਪਰ ਉਨ੍ਹਾਂ ਦਾ ਬਾਦਸ਼ਾਹ ਦੂਰ ਹੈ ਅਤੇ ਮਦਦ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਤੁਹਾਡਾ ਹਾਥੀ ਇਕੱਲਾ ਹੀ ਇਸ ਨੂੰ ਰੋਕਣ ਲਈ ਕਾਫ਼ੀ ਹੈ।" },
+        board: { fen: "8/1K6/6k1/8/8/3R4/6p1/8 w - - 0 1", highlights: ["g2", "g1"] } },
+      { text: { en: "Place the rook so it covers the queening square and attacks the pawn. If the pawn queens, your rook takes the new queen. Then collect the pawn.", pa: "ਹਾਥੀ ਨੂੰ ਇਸ ਤਰ੍ਹਾਂ ਰੱਖੋ ਕਿ ਉਹ ਰਾਣੀ ਬਣਨ ਵਾਲੇ ਖਾਨੇ ਨੂੰ ਢੱਕੇ ਅਤੇ ਪਿਆਦੇ 'ਤੇ ਹਮਲਾ ਕਰੇ। ਜੇ ਪਿਆਦਾ ਰਾਣੀ ਬਣ ਜਾਵੇ, ਤੁਹਾਡਾ ਹਾਥੀ ਨਵੀਂ ਰਾਣੀ ਮਾਰ ਲੈਂਦਾ ਹੈ। ਫਿਰ ਪਿਆਦਾ ਜਿੱਤ ਲਓ।" },
+        board: { fen: "8/1K6/6k1/8/8/3R4/6p1/8 w - - 0 1", arrows: [["d3", "g3"]] } },
+    ],
+    ex: { kind: "engineVs", fen: "8/1K6/6k1/8/8/3R4/6p1/8 w - - 0 1", goal: "wipe", maxMoves: 6, depth: D,
+      prompt: { en: "Win: capture the pawn (or its new queen).", pa: "ਜਿੱਤੋ: ਪਿਆਦਾ ਮਾਰੋ (ਜਾਂ ਉਸ ਦੀ ਨਵੀਂ ਰਾਣੀ)।" },
+      hint: { en: "Attack the pawn along the 3rd rank (Rg3).", pa: "ਤੀਜੀ ਲੇਟਵੀਂ ਕਤਾਰ ਵਿੱਚ ਪਿਆਦੇ 'ਤੇ ਹਮਲਾ ਕਰੋ (Rg3)।" } },
+  },
+  {
+    id: "rook-seventh", group: "rooks", claim: "win",
+    title: { en: "The rook on the seventh rank", pa: "ਸੱਤਵੀਂ ਕਤਾਰ 'ਤੇ ਹਾਥੀ" },
+    about: { en: "A rook on the seventh rank traps their king and eats the pawns.", pa: "ਸੱਤਵੀਂ ਲੇਟਵੀਂ ਕਤਾਰ ਦਾ ਹਾਥੀ ਉਨ੍ਹਾਂ ਦੇ ਬਾਦਸ਼ਾਹ ਨੂੰ ਬੰਨ੍ਹ ਦਿੰਦਾ ਹੈ ਅਤੇ ਪਿਆਦੇ ਖਾ ਜਾਂਦਾ ਹੈ।" },
+    goal: { en: "Win by putting your rook on the seventh rank.", pa: "ਹਾਥੀ ਨੂੰ ਸੱਤਵੀਂ ਲੇਟਵੀਂ ਕਤਾਰ 'ਤੇ ਰੱਖ ਕੇ ਜਿੱਤੋ।" },
+    learn: [
+      { text: { en: "The seventh rank is where their pawns start. A rook that gets there attacks the pawns from the side and keeps their king stuck on the back rank.", pa: "ਸੱਤਵੀਂ ਲੇਟਵੀਂ ਕਤਾਰ ਉਹ ਥਾਂ ਹੈ ਜਿੱਥੇ ਉਨ੍ਹਾਂ ਦੇ ਪਿਆਦੇ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ। ਉੱਥੇ ਪਹੁੰਚਿਆ ਹਾਥੀ ਪਿਆਦਿਆਂ 'ਤੇ ਪਾਸਿਓਂ ਹਮਲਾ ਕਰਦਾ ਹੈ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਬਾਦਸ਼ਾਹ ਨੂੰ ਪਿਛਲੀ ਕਤਾਰ ਵਿੱਚ ਅਟਕਾਈ ਰੱਖਦਾ ਹੈ।" },
+        board: { fen: "6k1/1p3pp1/8/8/8/8/R4PPP/6K1 w - - 0 1", highlights: ["a7", "b7", "f7", "g7"] } },
+      { text: { en: "Slide the rook to a7 and take the pawns one by one. Your own pawns stay safe at home, so nothing can punish you.", pa: "ਹਾਥੀ ਨੂੰ a7 'ਤੇ ਲਿਜਾਓ ਅਤੇ ਪਿਆਦੇ ਇੱਕ-ਇੱਕ ਕਰ ਕੇ ਜਿੱਤੋ। ਤੁਹਾਡੇ ਆਪਣੇ ਪਿਆਦੇ ਪਿੱਛੇ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ, ਇਸ ਲਈ ਤੁਹਾਨੂੰ ਕੋਈ ਸਜ਼ਾ ਨਹੀਂ ਦੇ ਸਕਦਾ।" },
+        board: { fen: "6k1/1p3pp1/8/8/8/8/R4PPP/6K1 w - - 0 1", arrows: [["a2", "a7"]] } },
+    ],
+    ex: { kind: "engineVs", fen: "6k1/1p3pp1/8/8/8/8/R4PPP/6K1 w - - 0 1", goal: "wipe", maxMoves: 24, depth: D,
+      prompt: { en: "Win: capture all their pawns.", pa: "ਜਿੱਤੋ: ਉਨ੍ਹਾਂ ਦੇ ਸਾਰੇ ਪਿਆਦੇ ਮਾਰੋ।" },
+      hint: { en: "Take the rook to the seventh rank (Ra7).", pa: "ਹਾਥੀ ਨੂੰ ਸੱਤਵੀਂ ਲੇਟਵੀਂ ਕਤਾਰ 'ਤੇ ਲੈ ਜਾਓ (Ra7)।" } },
+  },
+  {
+    id: "rook-v-bishop", group: "rooks", claim: "draw",
+    title: { en: "Rook against bishop: the safe corner", pa: "ਹਾਥੀ ਬਨਾਮ ਊਠ: ਸੁਰੱਖਿਅਤ ਕੋਨਾ" },
+    about: { en: "The bishop's king hides in a corner of the bishop's colour.", pa: "ਊਠ ਵਾਲੇ ਪਾਸੇ ਦਾ ਬਾਦਸ਼ਾਹ ਊਠ ਦੇ ਰੰਗ ਦੇ ਕੋਨੇ ਵਿੱਚ ਛੁਪਦਾ ਹੈ।" },
+    goal: { en: "Draw with a bishop against a rook by hiding in the right corner.", pa: "ਸਹੀ ਕੋਨੇ ਵਿੱਚ ਛੁਪ ਕੇ ਊਠ ਨਾਲ ਹਾਥੀ ਵਿਰੁੱਧ ਬਰਾਬਰੀ ਬਚਾਓ।" },
+    learn: [
+      { text: { en: "A rook is stronger than a bishop, but the bishop can draw. Your king goes to the corner of your bishop's colour. Your bishop is dark, so your safe corner is h8.", pa: "ਹਾਥੀ ਊਠ ਤੋਂ ਤਾਕਤਵਰ ਹੈ, ਪਰ ਊਠ ਬਰਾਬਰੀ ਕਰ ਸਕਦਾ ਹੈ। ਤੁਹਾਡਾ ਬਾਦਸ਼ਾਹ ਤੁਹਾਡੇ ਊਠ ਦੇ ਰੰਗ ਦੇ ਕੋਨੇ ਵਿੱਚ ਜਾਂਦਾ ਹੈ। ਤੁਹਾਡਾ ਊਠ ਗੂੜ੍ਹੇ ਖਾਨਿਆਂ ਦਾ ਹੈ, ਇਸ ਲਈ ਤੁਹਾਡਾ ਸੁਰੱਖਿਅਤ ਕੋਨਾ h8 ਹੈ।" },
+        board: { fen: "7k/6b1/8/8/8/8/2K5/4R3 b - - 0 1", flip: true, highlights: ["h8", "g7"] } },
+      { text: { en: "Stay near the corner, and keep the bishop beside your king so the rook cannot trap it. Take care: if the bishop wanders onto a square where the rook can fork it with a check, you lose it.", pa: "ਕੋਨੇ ਦੇ ਨੇੜੇ ਰਹੋ, ਅਤੇ ਊਠ ਨੂੰ ਆਪਣੇ ਬਾਦਸ਼ਾਹ ਦੇ ਕੋਲ ਰੱਖੋ ਤਾਂ ਜੋ ਹਾਥੀ ਉਸ ਨੂੰ ਫਸਾ ਨਾ ਸਕੇ। ਧਿਆਨ ਰੱਖੋ: ਜੇ ਊਠ ਅਜਿਹੇ ਖਾਨੇ 'ਤੇ ਚਲਾ ਜਾਵੇ ਜਿੱਥੇ ਹਾਥੀ ਸ਼ਹਿ ਦੇ ਕੇ ਦੋਹਰਾ ਵਾਰ ਕਰ ਸਕੇ, ਤਾਂ ਤੁਸੀਂ ਉਸ ਨੂੰ ਗੁਆ ਬੈਠੋਗੇ।" },
+        board: { fen: "7k/6b1/8/8/8/8/2K5/4R3 b - - 0 1", flip: true, highlights: ["h8", "g7", "f8"] } },
+    ],
+    ex: { kind: "engineVs", fen: "7k/6b1/8/8/8/8/2K5/4R3 b - - 0 1", goal: "hold", maxMoves: 14, depth: D,
+      prompt: { en: "Hold the draw: keep your king in the corner and your bishop safe.", pa: "ਬਰਾਬਰੀ ਬਚਾਓ: ਆਪਣਾ ਬਾਦਸ਼ਾਹ ਕੋਨੇ ਵਿੱਚ ਅਤੇ ਊਠ ਸੁਰੱਖਿਅਤ ਰੱਖੋ।" },
+      hint: { en: "Keep your king near h8, and keep the bishop beside it (Kg8 or Bf8).", pa: "ਆਪਣਾ ਬਾਦਸ਼ਾਹ h8 ਦੇ ਨੇੜੇ ਅਤੇ ਊਠ ਉਸ ਦੇ ਕੋਲ ਰੱਖੋ (Kg8 ਜਾਂ Bf8)।" } },
+  },
+];

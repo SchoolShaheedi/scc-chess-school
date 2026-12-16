@@ -910,7 +910,8 @@ textarea.textin { resize: vertical; }
 .nextgo { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; border-radius: 14px; background: var(--gold); color: #2A1D0C; font-weight: 800; font-size: 17px; }
 .nextgo svg { width: 18px; height: 18px; }
 .mtiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-.mtiles.four, .mtiles.five { grid-template-columns: repeat(2, 1fr); }   /* four or five tiles: two to a row on a phone */
+.mtiles.four, .mtiles.five, .mtiles.six { grid-template-columns: repeat(2, 1fr); }
+.mtiles.five > :last-child { grid-column: 1 / -1; }   /* an odd last tile runs full width (2026-12-16 review: no lonely tile) */   /* four or five tiles: two to a row on a phone */
 .mtile { display: grid; gap: 4px; align-content: start; justify-items: start; padding: 10px; border: 0; border-radius: var(--radius); color: #fff; text-align: left; font: inherit; cursor: pointer; min-height: 96px; }
 .mtile svg { width: 22px; height: 22px; } .mtile b { font-size: 14px; line-height: 1.25; } .mtile small { font-size: 11px; opacity: .85; line-height: 1.3; }
 .mtile.t1 { background: #2F6B4F; } .mtile.t4 { background: #6B4A2B; } .mtile.t2 { background: #4A3524; }
@@ -1106,11 +1107,11 @@ html:has(.gamescreen), html:has(.gamescreen) body { background: var(--swc-black)
 .nextcard small { color: var(--muted); opacity: 1; }
 .nextgo { background: var(--swc-gold); color: var(--swc-ink); box-shadow: 0 4px 0 var(--swc-edge); border-radius: 12px; }
 .nextcard:active .nextgo { transform: translateY(4px); box-shadow: 0 0 0 var(--swc-edge); }
-.mtile, .mtile.t1, .mtile.t2, .mtile.t4, .mtile.t5 { background: #EFE7D6; color: #1F1A12; box-shadow: 0 4px 0 #CDBF9F; transition: transform .08s, box-shadow .08s; }
+.mtile, .mtile.t1, .mtile.t2, .mtile.t4, .mtile.t5, .mtile.t6 { background: #EFE7D6; color: #1F1A12; box-shadow: 0 4px 0 #CDBF9F; transition: transform .08s, box-shadow .08s; }
 .mtile:active { transform: translateY(4px); box-shadow: 0 0 0 #CDBF9F; }
 .mtile svg { color: var(--swc-saffron); } .mtile small { color: #6E6556; opacity: 1; }
 .mtile.goal { box-shadow: 0 4px 0 #E8DFCC; }
-.mtile.t5 { outline: 2px dashed var(--swc-gold, var(--gold)); outline-offset: -2px; }   /* Learn all the checkmates: the newest tile (DECISIONS #137) */
+.mtile.t6 { outline: 2px dashed var(--swc-gold, var(--gold)); outline-offset: -2px; }   /* the newest tile: Learn all the endgames (DECISIONS #148; was the checkmates', #137) */
 .tabbar { background: var(--swc-black); border-top-color: #2B2824; }
 .tab, .tab.on { color: #CFC8BB; } .tab.on { color: var(--swc-saffron); }
 .tab .dotbadge { box-shadow: 0 0 0 2px var(--swc-black); }
@@ -1247,7 +1248,9 @@ html:has(.gamescreen) body::before { background: #141414; }
   html.wide .screen[data-wide="home"] .clubhead { grid-column: 1 / -1; }
   html.wide .screen[data-wide="home"] .wcol { gap: 0; }
   html.wide .screen[data-wide="home"] .mtiles, html.wide .screen[data-wide="home"] .mtiles.four { grid-template-columns: repeat(4, 1fr); }
-  html.wide .screen[data-wide="home"] .mtiles.five { grid-template-columns: repeat(5, 1fr); }   /* all five in one row */
+  html.wide .screen[data-wide="home"] .mtiles.five { grid-template-columns: repeat(5, 1fr); }
+  html.wide .screen[data-wide="home"] .mtiles.six { grid-template-columns: repeat(3, 1fr); }
+  html.wide .screen[data-wide="home"] .mtiles.five > :last-child { grid-column: auto; }   /* all five in one row */
   html.wide .screen[data-wide="home"] .mtiles.five .mtile b { font-size: 13px; }
 
   /* the bot game's panel as three tabs (DECISIONS #128, option C "Tabs, like chess.com") */
@@ -1515,3 +1518,7 @@ html.wide .mateshub .botlist { display: grid; grid-template-columns: 1fr 1fr; ga
 .promocol button + button { border-top: 1px solid #D8C9A8; }
 .promocol button:hover, .promocol button:focus-visible { background: #F0C048; outline: none; }
 .promocol button > * { width: 100%; height: 100%; }
+
+/* Learn all the endgames (DECISIONS #148): the win / hold tag on each endgame */
+.egclaim { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 0 6px; margin-right: 4px; color: #fff; background: var(--l-best); vertical-align: 1px; }
+.egclaim.draw { background: var(--l-great); }

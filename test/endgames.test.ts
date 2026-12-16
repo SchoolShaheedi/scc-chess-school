@@ -1,0 +1,71 @@
+// Learn all the endgames (DECISIONS #148). The cheap checks always run; the Stockfish proof of every endgame (the ladder's
+// TRUTH RULE: the claim at depth 26, a real task, a full self-play at the app's depth) is gated because it takes a while:
+//     ENDGAME_PROOF=1 npx vitest run test/endgames.test.ts            (one group: EG_GROUP=pawns)
+import { Chess } from "chess.js";
+import { describe, expect, it } from "vitest";
+import { EG_GROUPS, ENDGAMES, endgameById } from "../src/content/endgames";
+import { RUNGS } from "../src/content/ladder";
+import { emptySaved, merge, savable } from "../src/merge";
+import { store } from "../src/store";
+import * as P from "../src/endgames/progress";
+import { proveRung } from "./endgame-proof";
+
+const PRECOMPOSED = new RegExp("[" + [0x0a33, 0x0a36, 0x0a59, 0x0a5a, 0x0a5b, 0x0a5e].map(c => String.fromCharCode(c)).join("") + "]");
+// the app's chess words (DECISIONS glossary): ਖਾਨਾ not ਘਰ, ਰਾਣੀ not ਵਜ਼ੀਰ, never ਕੁਰਬਾਨੀ/ਬਲੀ; stalemate is ਖੜੋਤ
+const BANNED = /ਘਰ|ਵਜ਼ੀਰ|ਕੁਰਬਾਨੀ|ਬਲੀ|ਅੜਿੱਕਾ/;
+
+describe("endgames data", () => {
+  it("every endgame: a unique id, a known group, both languages, a legal position, the claim matching the goal", () => {
+    expect(new Set(ENDGAMES.map(e => e.id)).size).toBe(ENDGAMES.length);
+    for (const e of ENDGAMES) {
+      expect(endgameById(e.id)).toBe(e);
+      expect(EG_GROUPS.some(g => g.group === e.group), `${e.id} group`).toBe(true);
+      const g = new Chess(e.ex.fen);
+      expect(g.isGameOver(), `${e.id} starts over`).toBe(false);
+      const o = new Chess(e.ex.fen.replace(/ [wb] /, g.turn() === "w" ? " b " : " w ").replace(/ - \d+ \d+$/, " - 0 1"));
+      expect(o.isCheck(), `${e.id}: the other king is in check`).toBe(false);
+      expect(e.learn.length, `${e.id} slides`).toBeGreaterThanOrEqual(2);
+      expect(e.learn.length, `${e.id} slides`).toBeLessThanOrEqual(3);
+      for (const t of [e.title, e.goal, e.about, e.ex.prompt, e.ex.hint!, ...e.learn.map(s => s.text)]) {
+        expect(t?.en?.trim(), `${e.id} en`).toBeTruthy(); expect(t?.pa?.trim(), `${e.id} pa`).toBeTruthy();
+        expect(PRECOMPOSED.test(t.pa), `${e.id}: precomposed nukta in "${t.pa}"`).toBe(false);
+        expect(/ ।/.test(t.pa), `${e.id}: space before danda`).toBe(false);
+        expect(BANNED.test(t.pa), `${e.id}: off-glossary word in "${t.pa}"`).toBe(false);
+      }
+      for (const s of e.learn) if (s.board?.fen) expect(() => new Chess(s.board!.fen!), `${e.id} slide fen`).not.toThrow();
+      expect(e.claim === "win" ? e.ex.goal !== "hold" : e.ex.goal === "hold", `${e.id}: claim vs goal`).toBe(true);
+    }
+  });
+  it("reuses every Endgame ladder rung, unchanged", () => {
+    for (const r of RUNGS) {
+      const e = endgameById(r.id);
+      expect(e, `ladder rung ${r.id} missing`).toBeTruthy();
+      expect(e!.ex).toBe(r.ex);
+    }
+  });
+});
+
+describe("endgames progress", () => {
+  it("see + watch + play = learnt; it joins the review once; it is saved and merged like the checkmates", () => {
+    const id = ENDGAMES[0].id;
+    store.set({ endgames: undefined });
+    expect(P.learnt(id)).toBe(false);
+    P.markDone(id, "see"); P.markDone(id, "watch"); P.markDone(id, "play"); P.markDone(id, "play");
+    expect(P.doneKeys(id)).toEqual(["see", "watch", "play"]);
+    expect(P.learnt(id)).toBe(true);
+    P.joinReview(id); P.joinReview(id);
+    expect(P.myCards().length).toBe(1);
+    expect(savable(store.get()).endgames?.done[id]).toEqual(["see", "watch", "play"]);
+    const a = { ...emptySaved(), endgames: { done: { x: ["see"] }, cards: {} } };
+    const b = { ...emptySaved(), endgames: { done: { x: ["play"], y: ["see"] }, cards: {} } };
+    const m = merge(a, b).endgames!;
+    expect(m.done.x.sort()).toEqual(["play", "see"]); expect(m.done.y).toEqual(["see"]);
+  });
+});
+
+const proof = process.env.ENDGAME_PROOF ? describe : describe.skip;
+proof("endgame proofs (Stockfish)", () => {
+  const only = process.env.EG_GROUP, onlyId = process.env.EG_ID;
+  for (const e of ENDGAMES.filter(x => (!only || x.group === only) && (!onlyId || x.id === onlyId)))
+    it(`${e.group}/${e.id}: ${e.claim} ${e.ex.fen}`, async () => { await proveRung(e); }, 600000);
+});
