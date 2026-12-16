@@ -1,72 +1,57 @@
-// "Play the idea" for an endgame (DECISIONS #149): the learner plays the position with the computer showing every move
-// (the green box on the square to go to, the piece to move glowing, as in the checkmates' "Do it with help"); the other
-// side answers with Stockfish's best move. The learner must play the shown move. It ends when the goal is met (mate,
-// promotion, the pieces gone) or, for a draw, when the moves run out or a draw by rule comes.
+// "Play the idea" for an endgame (DECISIONS #149, #150): the learner plays a FIXED, proved line with every move of theirs
+// shown (the green box on the square to go to, the piece to move glowing, as in the checkmates' "Do it with help"); the
+// other side's replies are part of the line and play themselves. The lines are worked out ahead of time with a deeper
+// search than a phone can afford (test/eg-lines.build.test.ts → src/content/endgame-lines.json), because following the
+// phone engine's own best moves could shuffle into a draw by repetition in a won king-and-pawn ending. No engine runs here.
 import { Chess, type Square as CjSquare } from "chess.js";
 import type { Board } from "../chess/board";
-import { engineGoalMet } from "../chess/rules";
 import { placementFromFen, type Square } from "../chess/types";
-import { getEngine } from "../engine/browser";
 import { num, t } from "../i18n";
 import { checkSquare, refusal } from "../lesson/exercises";
 import type { EngineVsExercise } from "../lesson/types";
 import { sound } from "../sound";
 
 export interface GuidedEnv { board: Board; say(html: string, tone?: "ok" | "no" | "info"): void; status(html: string): void }
+export interface GuidedLine { fen: string; moves: string[] }
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-/** Plays one guided position. `done(ok)` is called once: ok = the goal was met (or the draw held). */
-export function runGuided(env: GuidedEnv, ex: EngineVsExercise, fen: string, done: (ok: boolean) => void): () => void {
-  const g = new Chess(fen), me = g.turn(), depth = Math.min(ex.depth ?? 14, 14);
-  let alive = true, busy = true, want: string | null = null, moves = 0, last: [Square, Square] | undefined, finished = false;
+/** Plays one guided line. `done(true)` is called once, when the line is played to its end (the goal met, or the draw held). */
+export function runGuided(env: GuidedEnv, ex: EngineVsExercise, line: GuidedLine, done: (ok: boolean) => void): () => void {
+  const g = new Chess(line.fen), me = g.turn();
+  let alive = true, busy = true, i = 0, mine = 0, last: [Square, Square] | undefined;
+  const total = line.moves.filter((_, k) => k % 2 === 0).length;   // the learner is to move at the start of every line
+  const want = () => (i < line.moves.length && g.turn() === me ? line.moves[i] : null);
   const draw = (anim = false) => {
-    const marks = want && !busy ? { best: [want.slice(2, 4) as Square], glow: [want.slice(0, 2) as Square] } : {};
+    const w = !busy ? want() : null;
+    const marks = w ? { best: [w.slice(2, 4) as Square], glow: [w.slice(0, 2) as Square] } : {};
     env.board.set(placementFromFen(g.fen()), { lastMove: last, check: checkSquare(g), ...marks }, anim ? last : undefined);
   };
-  const count = () => env.status(`${t("movesLeft")} <b>${num(Math.max(0, ex.maxMoves - moves))}</b>`);
-  const end = (ok: boolean) => { if (finished) return; finished = true; busy = true; want = null; draw(); done(ok); };
-  const best = async () => { const a = await getEngine().analyse(g.fen(), { depth, movetime: 4000 }); return a.best && a.best.length >= 4 ? a.best : null; };
-
-  /** After any move: is it over? */
-  const over = (mv: { color: string; promotion?: string } & Parameters<typeof engineGoalMet>[3]): boolean => {
-    if (g.isCheckmate()) { end(mv.color === me); return true; }
-    if (g.isGameOver()) { end(ex.goal === "hold"); return true; }
-    if (mv.color === me && ex.goal !== "hold" && engineGoalMet(g, me, ex.goal, mv)) { end(true); return true; }
-    if (ex.goal === "wipe" && engineGoalMet(g, me, "wipe")) { end(true); return true; }
-    if (mv.color === me && moves >= ex.maxMoves) { end(ex.goal === "hold"); return true; }
-    return false;
+  const count = () => env.status(ex.goal === "hold" ? `${t("movesLeft")} <b>${num(Math.max(0, total - mine))}</b>` : `${t("guideMoves")} <b>${num(mine)}</b>`);
+  const play = (uci: string) => {
+    const mv = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    last = [mv.from as Square, mv.to as Square]; i++; sound[mv.captured ? "capture" : "move"](); draw(true);
   };
-  /** Their move (if it is theirs), then show the learner's next move. */
   async function next() {
-    busy = true; want = null; draw();
-    try {
-      if (g.turn() !== me) {
-        await wait(500); if (!alive) return;
-        const r = await best(); if (!alive || !r) return;
-        const mv = g.move({ from: r.slice(0, 2), to: r.slice(2, 4), promotion: r[4] });
-        last = [mv.from as Square, mv.to as Square]; sound[mv.captured ? "capture" : "move"](); draw(true);
-        if (over(mv)) return;
-      }
-      const w = await best(); if (!alive) return;
-      if (!w) { end(ex.goal === "hold"); return; }
-      want = w; busy = false; draw();
-      env.say(t("guideYourMove"));
-    } catch { if (alive) { env.say(t("whyFail"), "no"); busy = false; } }
+    busy = true; draw();
+    while (alive && i < line.moves.length && g.turn() !== me) { await wait(650); if (!alive) return; play(line.moves[i]); }
+    if (!alive) return;
+    if (i >= line.moves.length) { busy = true; draw(); done(true); return; }
+    busy = false; draw(); env.say(t("guideYourMove"));
   }
   env.board.setFlip(me === "b");
   env.board.interact({
-    canPick: s => { if (busy || finished) return t("engineThinking"); const p = g.get(s as CjSquare); return p && p.color === me ? true : t("whyNotYours"); },
+    canPick: s => { if (busy) return t("engineThinking"); const p = g.get(s as CjSquare); return p && p.color === me ? true : t("whyNotYours"); },
     targets: s => g.moves({ square: s as CjSquare, verbose: true }).map(m => m.to as Square),
     onTap: () => {},
     onMove: (from, to) => {
-      if (busy || finished || !want) return;
+      const w = want();
+      if (busy || !w) return;
       const legal = g.moves({ square: from as CjSquare, verbose: true }).filter(m => m.to === to);
       if (!legal.length) { env.board.shake(to); env.say(refusal(g.fen(), from, to), "no"); return; }
-      if (from + to !== want.slice(0, 4)) { env.board.shake(to); sound.wrong(); env.say(t("guideFollow"), "no"); return; }
-      const mv = g.move({ from, to, promotion: want[4] ?? legal[0].promotion }); moves++;
-      last = [from, to]; sound[mv.captured ? "capture" : "move"](); want = null; busy = true; draw(true); count();
+      if (from + to !== w.slice(0, 4)) { env.board.shake(to); sound.wrong(); env.say(t("guideFollow"), "no"); return; }
+      busy = true; mine++; play(w); count();
       env.say(t("guideGood"), "ok");
-      if (!over(mv)) void next();
+      void next();
     },
   });
   draw(); count();

@@ -92,3 +92,30 @@ describe("Play the idea positions (#149)", () => {
     }
   });
 });
+
+import { linesOf, ideaLines, withRoom } from "../src/endgames/variants";
+import { engineGoalMet } from "../src/chess/rules";
+describe("Play the idea lines (#150)", () => {
+  it("every endgame has proved lines: each replays legally from a position of it, the learner moving first, and ends in its goal (or holds) with no draw by rule", () => {
+    for (const e of ENDGAMES) {
+      const ls = linesOf(e);
+      expect(ls.length, `${e.id}: no guided line`).toBeGreaterThan(0);
+      expect(ideaLines(e).length).toBe(5);
+      for (const l of ls) {
+        expect(positionsOf(e), `${e.id}: a line from a position that is not one of its own`).toContain(l.fen);
+        const g = new Chess(l.fen), me = g.turn();
+        let met = false, mine = 0;
+        l.moves.forEach((u, k) => {
+          expect(g.turn() === me, `${e.id} ply ${k}: the turns are out of step`).toBe(k % 2 === 0);
+          const mv = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+          if (mv.color === me) mine++;
+          if (g.isCheckmate() || (e.ex.goal !== "hold" && mv.color === me && engineGoalMet(g, me, e.ex.goal, mv)) || (e.ex.goal === "wipe" && engineGoalMet(g, me, "wipe"))) met = true;
+          if (k < l.moves.length - 1) expect(g.isGameOver(), `${e.id}: the line goes on after the game ended`).toBe(false);
+        });
+        if (e.ex.goal === "hold") { expect(g.isCheckmate(), `${e.id}: a hold line ends in mate`).toBe(false); expect(mine >= e.ex.maxMoves || g.isDraw(), `${e.id}: a hold line too short`).toBe(true); }
+        else { expect(met, `${e.id}: a line does not reach its goal`).toBe(true); expect(g.isDraw(), `${e.id}: a win line ends in a draw`).toBe(false); }
+        expect(withRoom(e, e.ex).maxMoves).toBeGreaterThanOrEqual(Math.ceil(l.moves.length / 2));
+      }
+    }
+  });
+});

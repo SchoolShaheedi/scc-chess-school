@@ -1431,6 +1431,7 @@ export const UI = {
   guideYourMove: { en: "Your move: play the move the computer shows.", pa: "ਤੁਹਾਡੀ ਚਾਲ: ਕੰਪਿਊਟਰ ਵੱਲੋਂ ਵਿਖਾਈ ਚਾਲ ਚੱਲੋ।" },
   guideFollow: { en: "Not that one: move the glowing piece to the green square.", pa: "ਉਹ ਨਹੀਂ: ਚਮਕਦੇ ਮੋਹਰੇ ਨੂੰ ਹਰੇ ਖਾਨੇ ਉੱਤੇ ਲੈ ਜਾਓ।" },
   guideGood: { en: "Good.", pa: "ਵਧੀਆ।" },
+  guideMoves: { en: "Moves:", pa: "ਚਾਲਾਂ:" },
   guideAgain: { en: "Let's play this one again.", pa: "ਆਓ ਇਹ ਦੁਬਾਰਾ ਖੇਡੀਏ।" },
   egNextOne: { en: "Next endgame", pa: "ਅਗਲੀ ਅੰਤਲੀ ਖੇਡ" }, egBackToList: { en: "Back to the endgames", pa: "ਅੰਤਲੀਆਂ ਖੇਡਾਂ ਵੱਲ ਵਾਪਸ" },
   // the checkmates' steps in the user's order (DECISIONS #149)

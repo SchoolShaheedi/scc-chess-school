@@ -19,7 +19,7 @@ import { store } from "../store";
 import { confetti } from "../celebrate";
 import * as P from "./progress";
 import { runGuided } from "./guided";
-import { ideaPositions, testPosition } from "./variants";
+import { ideaLines, testPosition, withRoom } from "./variants";
 
 type Go = (h: string) => void;
 const fill = (s: string, vars: Record<string, string>) => Object.entries(vars).reduce((a, [k, v]) => a.replace(`{${k}}`, v), s);
@@ -107,7 +107,7 @@ export function runEndgame(root: HTMLElement, id: string, step: string, go: Go, 
 
 /** Play the idea: five guided positions in a row; the first explains the idea with the slides' words. */
 function ideaStep(root: HTMLElement, e: Endgame, go: Go): () => void {
-  const list = ideaPositions(e, P.IDEA_N);
+  const list = ideaLines(e, P.IDEA_N);
   let at = Math.min(P.ideaCount(e.id), P.IDEA_N - 1), stop: (() => void) | null = null, board: Board | null = null;
   const teardown = () => { stop?.(); stop = null; board?.destroy(); board = null; };
   const render = () => {
@@ -147,7 +147,7 @@ function ideaStep(root: HTMLElement, e: Endgame, go: Go): () => void {
 function playStep(root: HTMLElement, e: Endgame, go: Go, mode: "yourself" | "test" | "review"): () => void {
   const look = store.get().look, review = mode === "review", test = mode === "test", back = review ? "#/endgames/review" : `#/endgames/${e.id}`;
   // the test: no hint, no "Watch me do it", and a position the learner did not just play
-  const ex = test ? { ...e.ex, fen: testPosition(e) } : e.ex;
+  const ex = withRoom(e, test ? { ...e.ex, fen: testPosition(e) } : e.ex);
   root.innerHTML = `<div class="screen matespage">${bar(tx(e.title), back)}
     <div class="coach"><div class="av" data-av>${coachHTML(look)}</div><div class="bubble" data-say aria-live="polite"></div></div>
     <div class="frame"><div class="boardwrap" data-board></div></div>
