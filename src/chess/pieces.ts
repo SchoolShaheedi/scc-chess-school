@@ -1,6 +1,7 @@
 // Piece art. The four illustrated sets are the user's artwork (3_Sikh_Chess_Championship/04_Assets/sheets/),
 // cut into single WebPs by tools/slice-art.py into public/art/pieces/<set>/. "V" is the original
-// in-code vector set from the prototype ("E" = Epic, DECISIONS #156: the 12 Codex pieces cut from their navy backgrounds by tools/cut-epic-pieces.py), kept as a tiny fallback and as a plain option.
+// in-code vector set from the prototype, kept as a tiny fallback and as a plain option. "E" = Epic (DECISIONS #156):
+// the 12 Codex pieces cut from their navy backgrounds by the scripts in tools/epic-art/ (README there).
 import { store } from "../store";
 import type { PieceCode } from "./types";
 
