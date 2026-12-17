@@ -16,6 +16,7 @@ import { puzzleScreen } from "../puzzles/screens";
 import { sound } from "../sound";
 import { store, today } from "../store";
 import { cardHTML } from "../ui/ccard";
+import { bannerHTML } from "../ui/banner";
 import { mateFacts } from "./facts";
 import { learnerOf, plies } from "./line";
 import { draw } from "./practice";
@@ -66,7 +67,8 @@ export function matesHub(root: HTMLElement, go: Go) {
       <span class="grow"><b>${tx(m.name)}${learnt ? ` <span class="mtick" aria-label="${t("matesLearntTick")}">${icon("check")}</span>` : ""}</b><small>${tx(m.about)}</small>
         <span class="mbars" role="img" aria-label="${t("matesBarsLabel")}">${bars}</span></span>${icon("arrowRight", "go")}</button>`;
   };
-  root.innerHTML = `<div class="screen mateshub">${bar(t("matesTitle"), "#/")}
+  root.innerHTML = `<div class="screen mateshub hasbanner">${bar(t("matesTitle"), "#/")}
+    ${bannerHTML("checkmates", t("matesTitle"))}
     <p class="muted">${t(young() ? "matesAboutYoung" : "matesAbout")}</p>
     <div class="mhead"><b>${fill(t("matesLearnt"), { n: num(n), m: num(total) })}</b>
       <div class="ubar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><i style="width:${Math.round((n / total) * 100)}%"></i></div></div>

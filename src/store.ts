@@ -15,7 +15,7 @@ export interface State {
   onboarded: boolean;
   lang: "en" | "pa";
   look: Look;
-  pieceSet: "A" | "C" | "B" | "B2" | "V" | "cburnett" | "merida" | "chessnut" | "spatial";   // DECISIONS #40, #84: A is the default
+  pieceSet: "A" | "C" | "B" | "B2" | "V" | "cburnett" | "merida" | "chessnut" | "spatial" | "E";   // DECISIONS #40, #84: A is the default
   /** The board's colours (DECISIONS #84); unset = walnut. */
   boardTheme?: "walnut" | "forest" | "lake" | "slate" | "stone" | "contrast" | "gold" | "river" | "night";
   /** Rewards earned for good (DECISIONS #94, src/rewards.ts), the avatar frame chosen, and streak freezes in hand (max 2). */

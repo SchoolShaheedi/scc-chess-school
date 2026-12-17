@@ -11,6 +11,7 @@ import { playFrom } from "../bots/play";
 import BOXES from "../content/course-boxes.json";
 import { count, num, t, tx, type UIKey } from "../i18n";
 import { cardHTML } from "../ui/ccard";
+import { bannerHTML } from "../ui/banner";
 import { icon } from "../icons";
 import { checkSquare, refusal } from "../lesson/exercises";
 import { sound } from "../sound";
@@ -60,7 +61,8 @@ export function watchSquares(g: Chess, me: "w" | "b"): Square[] {
 
 // ---------- the course list ----------
 export function courseHub(root: HTMLElement, go: Go) {
-  root.innerHTML = `<div class="screen">${bar(t("courseTitle"), "#/")}
+  root.innerHTML = `<div class="screen hasbanner">${bar(t("courseTitle"), "#/")}
+    ${bannerHTML("openings", t("courseTitle"))}
     <p class="muted">${t("courseAbout")}</p>
     ${GROUPS.map(({ group, title }) => {
       const list = COURSE.filter(o => o.group === group);

@@ -778,6 +778,7 @@ export const UI = {
   setmerida: { en: "Merida", pa: "ਮੇਰੀਡਾ" },
   setchessnut: { en: "Chessnut", pa: "ਚੈੱਸਨੱਟ" },
   setspatial: { en: "Spatial", pa: "ਸਪੇਸ਼ੀਅਲ" },
+  setE: { en: "Epic", pa: "ਸ਼ਾਨਦਾਰ" },   // Punjabi is a draft ("splendid"): for a native reader to confirm
   pieceCredits: { en: "Classic flat by Colin M.L. Burnett (GPLv2+), Merida by Armando Hernandez Marroquin (GPLv2+), Chessnut by Alexis Luengas (Apache 2.0), Spatial by Maurizio Monge (MIT), from the Lichess project. The crosses on the kings and bishops have been replaced with plain shapes.", pa: "ਕਲਾਸਿਕ ਸਾਦੇ: Colin M.L. Burnett (GPLv2+), ਮੇਰੀਡਾ: Armando Hernandez Marroquin (GPLv2+), ਚੈੱਸਨੱਟ: Alexis Luengas (Apache 2.0), ਸਪੇਸ਼ੀਅਲ: Maurizio Monge (MIT), Lichess ਪ੍ਰੋਜੈਕਟ ਤੋਂ। ਬਾਦਸ਼ਾਹਾਂ ਅਤੇ ਊਠਾਂ ਤੋਂ ਸਲੀਬਾਂ ਹਟਾ ਕੇ ਸਾਦੇ ਨਿਸ਼ਾਨ ਲਗਾਏ ਗਏ ਹਨ।" },
   boardLabel2: { en: "Board", pa: "ਬਿਸਾਤ" },
   thwalnut: { en: "Walnut", pa: "ਅਖਰੋਟ" }, thforest: { en: "Forest", pa: "ਜੰਗਲ" }, thlake: { en: "Lake", pa: "ਝੀਲ" },

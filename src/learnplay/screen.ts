@@ -4,6 +4,7 @@ import { COURSE, GROUPS } from "../content/course";
 import { num, t, tx } from "../i18n";
 import { icon } from "../icons";
 import { tabbar } from "../tabbar";
+import { bannerHTML } from "../ui/banner";
 import { LEARN_CLOCKS, type LearnClock, LEVEL_IDS, LEVELS, type Level } from "./learn";
 
 type Go = (h: string) => void;
@@ -15,9 +16,10 @@ const firstMoves = (moves: string[]) => moves.slice(0, 5).join(" ");
 export function learnPlaySetup(root: HTMLElement, go: Go) {
   const render = () => {
     const o = COURSE.find(x => x.id === pickedOpening) ?? COURSE[0];
-    root.innerHTML = `<div class="screen tabbed lpsetup">
+    root.innerHTML = `<div class="screen tabbed lpsetup hasbanner">
       <div class="lessonbar"><button class="iconbtn" data-home aria-label="${t("back")}">${icon("chevronLeft")}</button>
         <h1 class="grow">${icon("star")} ${t("lpTitle")}</h1></div>
+      ${bannerHTML("learnplay", t("lpTitle"))}
       <p class="note">${t("lpIntro")}</p>
       <h2 class="sec">${t("lpPickOpening")}</h2>
       ${GROUPS.map(gr => {

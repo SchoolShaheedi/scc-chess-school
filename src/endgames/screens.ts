@@ -17,6 +17,7 @@ import { forLook } from "../lesson/help";
 import { sound } from "../sound";
 import { store } from "../store";
 import { cardHTML } from "../ui/ccard";
+import { bannerHTML } from "../ui/banner";
 import { confetti } from "../celebrate";
 import * as P from "./progress";
 import { runGuided } from "./guided";
@@ -54,7 +55,8 @@ export function endgamesHub(root: HTMLElement, go: Go) {
       <span class="grow"><b>${tx(e.title)}${learnt ? ` <span class="mtick" aria-label="${t("matesLearntTick")}">${icon("check")}</span>` : ""}</b><small>${claimTag(e)} ${tx(e.about)}</small>
         <span class="mbars" role="img" aria-label="${t("egBarsLabel")}">${bars}</span></span>${icon("arrowRight", "go")}</button>`;
   };
-  root.innerHTML = `<div class="screen mateshub">${bar(t("egAllTitle"), "#/")}
+  root.innerHTML = `<div class="screen mateshub hasbanner">${bar(t("egAllTitle"), "#/")}
+    ${bannerHTML("endgames", t("egAllTitle"))}
     <p class="muted">${t("egAllAbout")}</p>
     <div class="mhead"><b>${fill(t("egAllLearnt"), { n: num(n), m: num(total) })}</b>
       <div class="ubar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><i style="width:${Math.round((n / Math.max(1, total)) * 100)}%"></i></div></div>

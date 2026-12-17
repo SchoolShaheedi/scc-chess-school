@@ -10,6 +10,7 @@ import { icon } from "../icons";
 import { runExercise } from "../lesson/exercises";
 import { sound } from "../sound";
 import { cardHTML } from "../ui/ccard";
+import { bannerHTML } from "../ui/banner";
 import { store, today } from "../store";
 import { tabbar } from "../tabbar";
 import { dailyPuzzle, raceShort, raceStart, raceTarget, rushNext, rushPool } from "./pick";
@@ -39,7 +40,8 @@ export const bar = (title: string, right = "") => `<div class="lessonbar"><butto
 
 export function puzzleHub(root: HTMLElement, level: number, go: Go) {
   const s = store.get(), d = dailyPuzzle(today(), level), done = s.daily.date === today() && s.daily.solved;
-  root.innerHTML = `<div class="screen tabbed">${bar(t("puzzlesTitle"))}
+  root.innerHTML = `<div class="screen tabbed hasbanner">${bar(t("puzzlesTitle"))}
+    ${bannerHTML("puzzles", t("puzzlesTitle"))}
     <button class="contcard" data-daily>${thumb(d.fen)}
       <span class="grow"><small>${t("dailyTitle")} · ${t("level")} ${num(level)}</small><b>${done ? t("dailyDone") : t("dailyFind")}</b>
         <small>${done ? t("dailyTomorrow") : t("dailyReward")}</small></span>

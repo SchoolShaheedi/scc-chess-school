@@ -1,10 +1,10 @@
 // Piece art. The four illustrated sets are the user's artwork (3_Sikh_Chess_Championship/04_Assets/sheets/),
 // cut into single WebPs by tools/slice-art.py into public/art/pieces/<set>/. "V" is the original
-// in-code vector set from the prototype, kept as a tiny fallback and as a plain option.
+// in-code vector set from the prototype ("E" = Epic, DECISIONS #156: the 12 Codex pieces cut from their navy backgrounds by tools/cut-epic-pieces.py), kept as a tiny fallback and as a plain option.
 import { store } from "../store";
 import type { PieceCode } from "./types";
 
-export const PIECE_SETS = ["A", "C", "B", "B2", "V", "cburnett", "merida", "chessnut", "spatial"] as const;
+export const PIECE_SETS = ["A", "C", "B", "B2", "V", "cburnett", "merida", "chessnut", "spatial", "E"] as const;
 /** Open-licence sets from the Lichess repository (DECISIONS #84), SVG, credited in Settings and art/pieces/CREDITS.md. */
 const OPEN_SETS: readonly string[] = ["cburnett", "merida", "chessnut", "spatial"];
 export type PieceSet = (typeof PIECE_SETS)[number];

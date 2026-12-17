@@ -27,7 +27,7 @@ import { store } from "../store";
 import { tabbar } from "../tabbar";
 import { setLastGame } from "../review/screen";
 import { copyText, pgnOf } from "../play/pgn";
-import { type Bot, BOTS, botMove, epicFace, epicHero, nextOpponent } from "./bots";
+import { type Bot, BOTS, botMove, epicFace, epicFaceMood, epicHero, nextOpponent } from "./bots";
 import { goodMove, hanging } from "./gamecoach";
 import { isSacrifice } from "../review/insights";
 import { findTrap } from "./traps";
@@ -40,8 +40,9 @@ import type { CourseOpening } from "../content/course";
 import { ALSO_GOOD, bookNext, gradeMove, isGreatSpot, type LearnLabel, LEVELS, type Level, mateIn, myWin, pauses } from "../learnplay/learn";
 import type { Analysis, Score } from "../engine/uci";
 import { cardHTML } from "../ui/ccard";
+import { bannerHTML } from "../ui/banner";
 
-const art = (b: Bot, mood: "neutral" | "win" | "lose") => `<img class="botart" src="${b.art ?? `art/bots/${b.id}`}-${mood}.webp" alt="">`;
+const art = (b: Bot, mood: "neutral" | "win" | "lose") => b.art ? `<img class="botart" src="${b.art}-${mood}.webp" alt="">` : `<img class="botart" src="${epicFaceMood(b.id, mood)}" alt="">`;   // #156: the warrior's happy / bowing face on a result
 /** Clean Champion (#151): the warrior's face on the player bar, its hero on the colour screen; a level boss keeps its own picture. */
 const faceArt = (b: Bot) => b.art ? art(b, "neutral") : `<img class="botart" src="${epicFace(b.id)}" alt="">`;
 const heroArt = (b: Bot) => b.art ? art(b, "neutral") : `<img class="botart herobig" src="${epicHero(b.id)}" alt="">`;
@@ -59,9 +60,10 @@ export function botList(root: HTMLElement, go: (h: string) => void) {
   const next = nextOpponent(s.rating.r, s.stats.botWins);
   const beaten = (b: Bot) => s.stats.botWins[b.id] > 0;
   const chip = (attr: string, ic: Parameters<typeof icon>[0], label: string) => `<button class="waychip" ${attr}>${icon(ic)}<span>${label}</span>${icon("chevronRight")}</button>`;
-  root.innerHTML = `<div class="screen tabbed">
+  root.innerHTML = `<div class="screen tabbed hasbanner">
     <div class="lessonbar"><button class="iconbtn" data-home aria-label="${t("back")}">${icon("chevronLeft")}</button>
       <h1 class="grow">${t("tabPlay")}</h1></div>
+    ${bannerHTML("play", t("tabPlay"))}
     <div class="oppcard">
       <img class="opphero" src="${epicHero(next.id)}" alt="" data-hide-on-error>
       <div class="oppbody">

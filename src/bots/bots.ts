@@ -64,6 +64,9 @@ export const botById = (id: string) => BOTS.find(b => b.id === id);
 const EPIC_NAME: Record<BotId, string> = { "nanhi-chidi": "titli", kesri: "chakor", ghorsavaar: "cheeta", teer: "baaz", sher: "bhaalu", baaz: "sher", bhediya: "bhediya", bagh: "bagh" };
 export const epicHero = (id: string) => `art/epic/${EPIC_NAME[id as BotId] ?? "chakor"}-hero.webp`;
 export const epicFace = (id: string) => `art/epic/${EPIC_NAME[id as BotId] ?? "chakor"}-face.webp`;
+/** The warrior's face for a result (DECISIONS #156): "win" = the bot won (happy), "lose" = the learner won (the bot's gracious bow), "neutral" = calm. */
+export const epicFaceMood = (id: string, mood: "neutral" | "win" | "lose") =>
+  `art/epic/${EPIC_NAME[id as BotId] ?? "chakor"}-face${mood === "win" ? "-win" : mood === "lose" ? "-bow" : ""}.webp`;
 
 /** Pick a move: a careless random legal move, or a weighted draw from the engine's candidates
  *  (weight falls off with how much worse a move is than the best, scaled by `temp`). Pure, so it is testable. */

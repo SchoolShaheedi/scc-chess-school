@@ -74,6 +74,7 @@ import { endgamePage, endgamesHub, reviewEndgames, runEndgame } from "./endgames
 import { dueCount as egDue, learntCount as egLearnt } from "./endgames/progress";
 import { ENDGAMES } from "./content/endgames";
 import { ask } from "./ui/dialog";
+import { bannerHTML, stripHTML } from "./ui/banner";
 import { startMusic } from "./music";
 
 // the Android app (DECISIONS #121) carries every file inside it: no service worker
@@ -255,17 +256,17 @@ function nextCard(l: Lesson, s: ReturnType<typeof store.get>): string {
 function miniTiles(s: ReturnType<typeof store.get>): string {
   const dailyDone = s.daily.date === today() && s.daily.solved;
   const nextBot = nextOpponent(s.rating.r, s.stats.botWins);
-  const topic = (href: string, cls: string, title: string, sub: string) =>
-    `<button class="trow" data-href="${href}"><i class="tdot ${cls}"></i><b>${title}</b><span class="tsub">${sub}</span>${icon("chevronRight")}</button>`;
+  const topic = (href: string, cls: string, title: string, sub: string, strip: Parameters<typeof stripHTML>[0]) =>
+    `<button class="trow hasstrip" data-href="${href}">${stripHTML(strip)}<i class="tdot ${cls}"></i><b>${title}</b><span class="tsub">${sub}</span>${icon("chevronRight")}</button>`;
   return `<div class="mtiles two">
     <button class="mtile t1" data-href="#/puzzles/daily"><b>${t("dailyTitle")}</b><small>${dailyDone ? t("dailyDone") : t("dailyReward")}</small>${dailyDone ? "" : `<span class="xpchip">+${num(10)} XP</span>`}</button>
     <button class="mtile t4" data-href="#/play/${nextBot.id}"><img class="botface2" src="${epicFace(nextBot.id)}" alt="" data-hide-on-error><b>${t("playBot").replace("{bot}", tx(nextBot.name))}</b><small>~${num(nextBot.rating)} · ${t("playNextSub")}</small></button>
   </div>
   <h2 class="sec">${t("topicsTitle")}</h2>
   <div class="topics">
-    ${openingsOpen() ? topic("#/openings", "d1", t("courseTitle"), dueCount() ? t("openDueHome").replace("{n}", num(dueCount())) : t("openNoneDueShort")) : ""}
-    ${topic("#/mates", "d2", t("matesTitle"), (matesDue() ? t("matesHomeSub").replace("{k}", num(matesDue())) : t("matesLearnt")).replace("{n}", num(matesLearnt())).replace("{m}", num(MATES.length)))}
-    ${topic("#/endgames", "d3", t("egAllTitle"), (egDue() ? t("egHomeSubDue").replace("{k}", num(egDue())) : t("egHomeSub")).replace("{n}", num(egLearnt())).replace("{m}", num(ENDGAMES.length)))}
+    ${openingsOpen() ? topic("#/openings", "d1", t("courseTitle"), dueCount() ? t("openDueHome").replace("{n}", num(dueCount())) : t("openNoneDueShort"), "openings") : ""}
+    ${topic("#/mates", "d2", t("matesTitle"), (matesDue() ? t("matesHomeSub").replace("{k}", num(matesDue())) : t("matesLearnt")).replace("{n}", num(matesLearnt())).replace("{m}", num(MATES.length)), "checkmates")}
+    ${topic("#/endgames", "d3", t("egAllTitle"), (egDue() ? t("egHomeSubDue").replace("{k}", num(egDue())) : t("egHomeSub")).replace("{n}", num(egLearnt())).replace("{m}", num(ENDGAMES.length)), "endgames")}
   </div>`;
 }
 
@@ -311,6 +312,7 @@ function home() {
     ${miniTiles(s)}
     ${levelProgress(LEVELS[curLevel - 1], s)}
     <div class="homeall" data-all ${showAll() ? "" : "hidden"}>
+    ${bannerHTML("learn", t("tabLearn"))}
     <h2 class="sec">${t("levelsTitle")}</h2>
     <div class="lvrow" role="tablist">${LEVELS.map(lv => {
       const open = lv.n <= curLevel || unlockAll(), cls = lv.n === shown.n ? "on" : open ? "" : "lock";
