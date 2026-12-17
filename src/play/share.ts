@@ -36,7 +36,7 @@ export async function drawCard(g: ShareGame): Promise<HTMLCanvasElement> {
   const bg = x.createLinearGradient(0, 0, S, S); bg.addColorStop(0, "#1E1B16"); bg.addColorStop(1, "#0F0E0C");
   x.fillStyle = bg; x.fillRect(0, 0, S, S);
   // the SWC mark and the school's name
-  try { const m = await load("art/swc-mark.webp"); x.drawImage(m, 60, 40, 84 * m.width / m.height, 84); } catch { /* the card still works without it */ }
+  try { const m = await load("art/swc-mark-flat.webp"); x.drawImage(m, 60, 40, 84 * m.width / m.height, 84); } catch { /* the card still works without it */ }
   x.fillStyle = "#F0C048"; x.font = `800 40px ${font}`; x.textBaseline = "middle"; x.fillText(t("shareBrand"), 200, 84);
   // the board, in the learner's own board colours and pieces (the vector set falls back to the open set)
   const B = 760, ox = (S - B) / 2, oy = 150, q = B / 8;

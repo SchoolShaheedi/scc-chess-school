@@ -140,7 +140,7 @@ function welcome() {
     `<div class="${(Math.floor(i / 4) + i) % 2 ? "d" : "l"}">${p ? pieceHTML(p as "wK", "A") : ""}</div>`).join("");
   // DECISIONS #76: the walnut look, so the first screen matches the app behind it; content as chosen in #48
   app.innerHTML = `<div class="screen wscreen"><div class="welcome wb wwal">
-    <div class="wtop"><div class="wbrand"><img class="wlogo swc" src="art/swc-mark.webp" alt="Sikh World Championships"><span>${t("fromSB")}</span></div>
+    <div class="wtop"><div class="wbrand"><img class="wlogo swc" src="art/swc-mark-flat.webp" alt="Sikh World Championships"><span>${t("fromSB")}</span></div>
       <div class="wlang" role="group" aria-label="${t("language")}">
         <button data-l="pa" aria-pressed="${s.lang === "pa"}" lang="pa">ਪੰਜਾਬੀ</button><button data-l="en" aria-pressed="${s.lang === "en"}" lang="en">English</button></div></div>
     <div class="wart"><div class="wboard">${board}</div><div class="wchidi">${coachHTML("junior", "happy")}</div></div>
@@ -300,7 +300,7 @@ function home() {
     `<span class="ring" style="--p:${pct}%;--c:${color}"><span>${ic}</span></span>`;
   app.innerHTML = `<div class="screen club tabbed">
     <header class="clubhead">
-      <div class="clubtop"><span class="clubbrand"><img class="swcmark" src="art/swc-mark.webp" alt="Sikh World Championships">${t("appName")}</span>
+      <div class="clubtop"><span class="clubbrand"><img class="swcmark" src="art/swc-mark-flat.webp" alt="Sikh World Championships">${t("appName")}</span>
         <span class="topbtns"><button class="iconbtn dark" data-themeflip aria-label="${t((s.themeMode ?? "light") === "dark" ? "themeToLight" : "themeToDark")}">${icon((s.themeMode ?? "light") === "dark" ? "light" : "dark")}</button>
         <button class="iconbtn dark" data-settings aria-label="${t("settings")}">${icon("settings")}</button></span></div>
       <div class="homegreet"><h1>${s.lessons[all[0].id] ? t("welcomeBack") : t("welcomeNew")}</h1>

@@ -55,7 +55,7 @@ body::before, html:has(.gamescreen) body::before { background: var(--bg); }
 .clubhead { background: none; border: 0; border-radius: 0; margin: 0 -16px; padding: 12px 16px 6px; color: var(--ink); }
 .clubtop { margin-bottom: 8px; }
 .clubbrand { font-weight: 700; color: var(--muted); font-size: 14px; }
-.swcmark { height: 28px; border-radius: 8px; }
+.swcmark { height: 28px; border-radius: 0; background: none; padding: 0; }   /* #158: the flat SWC mark, no dark tile */
 .homegreet { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .clubhead h1 { font: 800 28px/1.15 var(--display); color: var(--ink); margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .goalring { width: 52px; height: 52px; flex: none; background: conic-gradient(var(--saffron) 0 var(--deg), var(--line) 0); }
