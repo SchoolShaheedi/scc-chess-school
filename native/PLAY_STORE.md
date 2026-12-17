@@ -132,6 +132,18 @@ is approved and live.
    > ਨਵਾਂ ਕੀ ਹੈ (draft): ੨੩੦੦ ਤੱਕ ਅੱਠ ਬੋਟ, ਨਮੂਨੇ ਦੀਆਂ ਜਿੱਤਾਂ ਸਮੇਤ ੩੪ ਸ਼ੁਰੂਆਤਾਂ ਦਾ ਕੋਰਸ, ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਕੀਰਤਨ,
    > ਅੱਗੇ ਦੀ ਸੋਚ, ਉਸਤਾਦੀ ਖੇਡਾਂ, ਅੰਤਲੀ ਖੇਡ ਦੀ ਪੌੜੀ ਅਤੇ ਵਿਸ਼ਲੇਸ਼ਣ ਬਿਸਾਤ।
 
+## 1.4.0 (versionCode 5), sent for review 2026-12-17
+
+Release name `5 (1.4.0)`; replaces the approved-but-unpublished 1.3.0 (4), which was never published (managed publishing is on).
+Phone screenshots replaced with `native/store/1.4.0/phone-*.png` (uploaded as `swc-1.4.0-phone-*.png`), all labelled AI-made (they show the AI art). Play Console for this app is under `/console/u/1/`.
+
+<en-GB>
+New: Learn & play — pick an opening and a level, then play with a coach beside you, with suggested moves, a win-chance meter and a grade for every move. Learn all the endgames: 42 endgames, shown, played and tested. Checkmates now go step by step. A fresh new look with our warrior heroes, the coach card under the board, smooth moves, new sounds, Epic pieces in Settings and the new Sikh World Championships logo. Plus fixes.
+</en-GB>
+<pa>
+ਨਵਾਂ: ਖੇਡਦੇ ਹੋਏ ਸਿੱਖੋ — ਕੋਈ ਸ਼ੁਰੂਆਤ ਅਤੇ ਪੱਧਰ ਚੁਣੋ, ਫਿਰ ਕੋਚ ਦੇ ਨਾਲ ਖੇਡੋ: ਸੁਝਾਈਆਂ ਚਾਲਾਂ, ਜਿੱਤ ਦੀ ਸੰਭਾਵਨਾ ਦਾ ਮੀਟਰ ਅਤੇ ਹਰ ਚਾਲ ਦਾ ਦਰਜਾ। ਸਾਰੀਆਂ ਅੰਤਲੀਆਂ ਖੇਡਾਂ ਸਿੱਖੋ: 42 ਅੰਤਲੀਆਂ ਖੇਡਾਂ, ਵੇਖੋ, ਖੇਡੋ ਅਤੇ ਪਰਖ ਦਿਓ। ਸ਼ਹਿ-ਮਾਤਾਂ ਹੁਣ ਕਦਮ-ਕਦਮ। ਸਾਡੇ ਯੋਧੇ ਨਾਇਕਾਂ ਨਾਲ ਨਵੀਂ ਦਿੱਖ, ਬਿਸਾਤ ਦੇ ਹੇਠਾਂ ਕੋਚ, ਸੁਚੱਜੀਆਂ ਚਾਲਾਂ, ਨਵੀਆਂ ਆਵਾਜ਼ਾਂ, ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸ਼ਾਨਦਾਰ ਮੋਹਰੇ ਅਤੇ ਸਿੱਖ ਵਰਲਡ ਚੈਂਪੀਅਨਸ਼ਿਪਸ ਦਾ ਨਵਾਂ ਲੋਗੋ। ਨਾਲ ਹੀ ਸੁਧਾਰ।
+</pa>
+
 ## Updating later
 This listing is for **versionCode 2 / versionName 1.1.0** (already set in `android/app/build.gradle`). Next time raise `versionCode` (by 1) and `versionName`, run `npm run sync`, then build the signed
 bundle again with the same key.

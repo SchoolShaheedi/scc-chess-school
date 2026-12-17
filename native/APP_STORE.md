@@ -74,6 +74,12 @@ English description instead:
 
 (1.3.0, 2026-12-02. The 1.2.0 text mentioned "about 2300": no strength claims from now on.)
 
+1.4.0 (build 5, sent for review 2026-12-17):
+
+> New: Learn & play — pick an opening and a level, then play with a coach beside you, with suggested moves, a win-chance meter and a grade for every move. Learn all the endgames: 42 endgames, shown, played and tested. Checkmates now go step by step. A fresh new look with our warrior heroes, the coach card under the board, smooth moves, new sounds, Epic pieces in Settings and the new Sikh World Championships logo. Plus fixes.
+
+Screenshots for 1.4.0 (new look, Epic pieces): `native/store/1.4.0/ios/` — made with `node native/tools/store-shots.mjs` from the preview build. iPhone 6.3" and iPad 13" sets replaced in App Store Connect 2026-12-17.
+
 (For the very first iPhone release, Apple shows no "What's New"; paste it anyway if the box is there.)
 
 ## Keywords (100 max, commas, no spaces after them)
